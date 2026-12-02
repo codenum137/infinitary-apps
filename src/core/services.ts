@@ -8,7 +8,7 @@ import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
 import { FSEVENTSD_RESTART_ORDER, fseventsdRestartResultSchema } from "@shared/resources";
-import { BATCHED_PULL_REQUESTS_OFFER } from "@shared/runbooks";
+import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_AUTO_RESTART_OFFER } from "@shared/runbooks";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import type { TaskRunsOn } from "@shared/taskPolicies";
@@ -1376,6 +1376,7 @@ export async function createServices(
     autoNoted: (id) => settings.fseventsdAutoNoted(id),
     keepAutoNoted: (id, at) => settings.setFseventsdAutoNoted(id, at),
     withdraw: (id) => supervisor.cards.hostCards.withdrawHostCard(id, "fseventsd-reading-ended"),
+    automaticOffered: () => runbooks.offers().has(FSEVENTSD_AUTO_RESTART_OFFER),
     inFrontOf: (computerId) => {
       if (
         askedFromTheCommand() ||

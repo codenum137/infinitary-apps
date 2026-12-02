@@ -1,5 +1,5 @@
 ---
-source: e7bdc56a596a1f24
+source: 8146d0688413dedf
 title: Leitfäden
 description: Die geschriebene Anleitung, der dein erster Offizier und deine Crew bei bestimmten Arten von Arbeit folgen – und wie du sie ein- oder ausschaltest, liest und eigene erstellst oder hinzufügst.
 ---
@@ -64,6 +64,7 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
   Er bringt eine Automatisierung mit, die du in Einstellungen → **Automatisierung** pausieren kannst; schaltest du den Leitfaden aus, verschwindet sie.
 - **Computer aufräumen**: ein Blick, der nur liest, nachdem du zugestimmt hast, und eine Karte, auf der du wählst, welche Überbleibsel gestoppt werden.
   Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
+  Solange es an ist, bietet die Karte zum macOS-Dateiänderungsdienst auf einem Mac auch **Neu starten und im Blick behalten** an.
 - **Geheimnisse übernehmen**: wie ein Crewmitglied Geheimnisse aus einem anderen Werkzeug in **Geheimnisse** übernimmt, ohne dass ein Agent einen Wert sieht.
   Ein Crewmitglied liest ihn nur bei einer solchen Übernahme.
   Siehe [Geheimnisse](/de/secrets/).
@@ -102,8 +103,6 @@ Ein Leitfaden kann Merge-Karten auch einen eigenen Abschnitt hinzufügen.
 Er hält in seinem eigenen Ordner ein Schema für das, was das Crewmitglied angibt, und je eine Vorlage für die Karte und den Pull Request.
 Bitte deinen ersten Offizier um einen, etwa „Erstelle einen Leitfaden, der Merge-Karten einen Abschnitt Bildschirmleser hinzufügt, mit jeder vorgelesenen Seite.“
 Die nächste Merge-Karte zeigt den Abschnitt, ohne ein Update von Infinitary.
-Ein Leitfaden kann die Tabelle Live validation der Merge-Karte auf dieselbe Weise neu zeichnen, etwa „Erstelle einen Leitfaden, der Live validation als eine Zeile pro Szenario zeigt.“
-Infinitary füllt sie aus seiner eigenen Aufzeichnung dessen, was live geprüft wurde, sodass das Crewmitglied sie nie schreibt.
 
 ## Einen mitgelieferten Leitfaden zu deinem eigenen machen {#make-a-built-in-runbook-yours}
 

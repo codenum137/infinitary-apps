@@ -1,5 +1,5 @@
 ---
-source: e7bdc56a596a1f24
+source: 8146d0688413dedf
 title: Manuales
 description: La guía escrita que siguen tu primer oficial y tu tripulación para tipos de trabajo, y cómo activarla o desactivarla, leerla y crear o agregar la tuya.
 ---
@@ -64,6 +64,7 @@ Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **P
   Trae una automatización que puedes pausar en Configuración → **Automatización**, y desactivar el manual la quita.
 - **Computer cleanup**: una revisión que solo lee, después de que aceptas, y una tarjeta para elegir qué restos detener.
   Consulta [Lo que puedes pedir](/es/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
+  Mientras está activado, la tarjeta sobre el servicio de cambios de archivos de macOS en un Mac también ofrece **Reiniciar y mantener bajo control**.
 - **Moving secrets in**: cómo un tripulante pasa secretos de otra herramienta a **Secretos** sin que ningún agente vea un valor.
   Un tripulante solo lo lee durante ese traslado.
   Consulta [Secretos](/es/secrets/).
@@ -102,8 +103,6 @@ Un manual también puede añadir su propia sección a las tarjetas de fusión.
 Guarda en su propia carpeta un esquema de lo que da el tripulante y una plantilla para la tarjeta y otra para la pull request.
 Pídele uno a tu primer oficial, por ejemplo: "Crea un manual que añada una sección Lector de pantalla a las tarjetas de fusión, con cada página leída en voz alta."
 La siguiente tarjeta de fusión muestra la sección, sin actualizar Infinitary.
-Un manual puede volver a dibujar de la misma forma la tabla Live validation de la tarjeta de fusión, por ejemplo: "Crea un manual que muestre Live validation como una línea por escenario."
-Infinitary la rellena con su propio registro de lo que se comprobó en vivo, así que el tripulante nunca la escribe.
 
 ## Hacer tuyo un manual incluido {#make-a-built-in-runbook-yours}
 
