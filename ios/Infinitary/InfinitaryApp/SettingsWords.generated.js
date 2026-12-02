@@ -16775,12 +16775,23 @@ ${events}` : prompt;
     /** Absent when macOS did not report a pressure level with this sample. */
     memoryPressure: macMemoryPressureSchema.optional()
   });
+  const pidSchema = number().int().min(2).max(2 ** 31 - 1);
+  const fseventsdAutomaticSchema = object({
+    on: boolean(),
+    last: object({
+      at: number().int().positive().max(864e13),
+      result: _enum(["restarted", "failed"]),
+      pid: pidSchema,
+      footprintBytes: bytes
+    }).optional()
+  });
   const fseventsdReadingSchema = object({
-    pid: number().int().min(2).max(2 ** 31 - 1),
+    pid: pidSchema,
     started: number().int().positive().max(864e13),
     footprintBytes: bytes,
     compressedBytes: bytes,
-    cpuPercent: number().nonnegative()
+    cpuPercent: number().nonnegative(),
+    automatic: fseventsdAutomaticSchema.optional()
   });
   const FSEVENTSD_RESTART_ORDER = "inf:computer:fseventsd-restart";
   union([
@@ -16872,7 +16883,14 @@ ${events}` : prompt;
       response: diskObservationSchema.nullable()
     },
     [FSEVENTSD_RESTART_ORDER]: {
-      request: tuple([fseventsdReadingSchema.pick({ pid: true, started: true })])
+      // The second item turns the automatic restart on in the same administrator prompt.
+      request: union([
+        tuple([fseventsdReadingSchema.pick({ pid: true, started: true })]),
+        tuple([
+          fseventsdReadingSchema.pick({ pid: true, started: true }),
+          object({ automatic: literal(true) })
+        ])
+      ])
     },
     [RESOURCE_ORDER]: {
       request: union([tuple([]), tuple([diskReceiptSchema])])
