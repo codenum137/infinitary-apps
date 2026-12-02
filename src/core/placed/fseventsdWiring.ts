@@ -21,8 +21,8 @@ type FseventsdOptions = ConstructorParameters<typeof FseventsdCards>[0];
 
 /**
  * The home's file change service cards: the restart card and, when Computer
- * cleanup goes off, the card that removes each opted-in Mac's automatic restart
- * (docs/fseventsd.md). Answers the observer each resource view goes to.
+ * cleanup goes off, the card that offers to remove each opted-in Mac's automatic
+ * restart (docs/fseventsd.md). Answers the observer each resource view goes to.
  */
 export function startFseventsdCards(deps: {
   homeName: string;
