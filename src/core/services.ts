@@ -7,7 +7,6 @@ import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import { FSEVENTSD_RESTART_ORDER, fseventsdRestartResultSchema } from "@shared/resources";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
@@ -92,9 +91,7 @@ import { readKeptValidationEvidence } from "./pi/validationEvidence";
 import { AutomaticPlacement } from "./placed/automaticPlacement";
 import { computerChooser } from "./placed/computerChoice";
 import { attachComputerNotices } from "./placed/computerNotices";
-import { fseventsdHelperPath } from "./placed/fseventsdAutoRestart";
-import { FseventsdCards } from "./placed/fseventsdCards";
-import { requestFseventsdRestart } from "./placed/fseventsdRestart";
+import { startFseventsdCards } from "./placed/fseventsdWiring";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
 import { PlacedSessions } from "./placed/placedSessions";
 import { shellGroupsOf } from "./placed/shellGroups";
@@ -1373,50 +1370,33 @@ export async function createServices(
     firstmate.notifyOp(wake, "agent");
   });
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
-  const fileEvents = new FseventsdCards({
+  // An administrator prompt opens only where it was pressed (docs/fseventsd.md).
+  const fseventsdInFrontOf = (computerId: string | null): boolean => {
+    if (
+      askedFromTheCommand() ||
+      (computerId === null && standIns.isolatedResources && !standIns.fseventsdFixture)
+    )
+      return false;
+    const view = askingView();
+    const device = view ? homeDevices.pairing.list().find((entry) => entry.id === view) : undefined;
+    if (computerId === null)
+      return !askedFromAView() || (device?.system === "macos" && device.onThisMac === true);
+    return device?.system === "macos" && view === computerId;
+  };
+  const observeFseventsd = startFseventsdCards({
     homeName: sourceComputer,
     raise: (card, options) => supervisor.cards.hostCards.raiseHostCard(card, options),
-    chosen: (id) => supervisor.cards.chosenAction(id),
-    pending: (id) => settings.fseventsdRestartPending(id),
-    keepPending: (id, incident) => settings.setFseventsdRestartPending(id, incident),
-    autoNoted: (id) => settings.fseventsdAutoNoted(id),
-    keepAutoNoted: (id, at) => settings.setFseventsdAutoNoted(id, at),
     withdraw: (id) => supervisor.cards.hostCards.withdrawHostCard(id, "fseventsd-reading-ended"),
+    chosen: (id) => supervisor.cards.chosenAction(id),
+    existing: supervisor.cards.values(),
+    hostOps: supervisor.hostOps,
+    settings,
     watched: () => fseventsdWatched,
-    inFrontOf: (computerId) => {
-      if (
-        askedFromTheCommand() ||
-        (computerId === null && standIns.isolatedResources && !standIns.fseventsdFixture)
-      )
-        return false;
-      const view = askingView();
-      const device = view
-        ? homeDevices.pairing.list().find((entry) => entry.id === view)
-        : undefined;
-      if (computerId === null)
-        return !askedFromAView() || (device?.system === "macos" && device.onThisMac === true);
-      return device?.system === "macos" && view === computerId;
-    },
-    restart: async (computerId, { pid, started }, automatic) => {
-      if (computerId === null) {
-        if (standIns.isolatedResources && !standIns.fseventsdFixture) return "failed";
-        return requestFseventsdRestart(
-          { pid, started },
-          standIns.fseventsdFixture,
-          standIns.fseventsdFixturePrompt,
-          automatic ? fseventsdHelperPath(host.app) : undefined,
-        );
-      }
-      const raw = await workDevices.ask(
-        computerId,
-        FSEVENTSD_RESTART_ORDER,
-        automatic ? [{ pid, started }, { automatic: true }] : [{ pid, started }],
-      );
-      return fseventsdRestartResultSchema.parse(raw);
-    },
+    inFrontOf: fseventsdInFrontOf,
+    standIns,
+    app: host.app,
+    workDevices,
   });
-  fileEvents.restore(supervisor.cards.values());
-  supervisor.hostOps.setFseventsd(fileEvents);
   attachComputerNotices(homeDevices, {
     tasks,
     moves: supervisor.moves,
@@ -1424,7 +1404,7 @@ export async function createServices(
     work: workDevices,
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
     inbox,
-    observeDaemon: (view) => fileEvents.observe(view),
+    observeDaemon: observeFseventsd,
     onHomeMac: (id) => homeDevices.pairing.onThisMac(id),
     broadcast: broadcastEvent,
   });

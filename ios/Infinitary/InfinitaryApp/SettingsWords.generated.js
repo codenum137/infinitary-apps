@@ -16798,6 +16798,8 @@ ${events}` : prompt;
     object({ status: literal("requested"), footprintBytes: bytes }),
     _enum(["changed", "cancelled", "failed", "unknown"])
   ]);
+  const FSEVENTSD_AUTO_OFF_ORDER = "inf:computer:fseventsd-auto-off";
+  _enum(["off", "cancelled", "failed"]);
   const processShareSchema = object({
     processCount: number().int().nonnegative(),
     residentBytes: bytes,
@@ -16891,6 +16893,9 @@ ${events}` : prompt;
           object({ automatic: literal(true) })
         ])
       ])
+    },
+    [FSEVENTSD_AUTO_OFF_ORDER]: {
+      request: tuple([])
     },
     [RESOURCE_ORDER]: {
       // The second item skips the file change service reading (`resource-read-without-fseventsd.md`).
