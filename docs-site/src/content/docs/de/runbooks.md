@@ -1,5 +1,5 @@
 ---
-source: 39dc29741f71b04d
+source: c6d7ec625390d407
 title: Leitfäden
 description: Die geschriebene Anleitung, der dein erster Offizier und deine Crew bei bestimmten Arten von Arbeit folgen – und wie du sie ein- oder ausschaltest, liest und eigene erstellst oder hinzufügst.
 ---
@@ -104,6 +104,8 @@ Ein Leitfaden kann Merge-Karten auch einen eigenen Abschnitt hinzufügen.
 Er hält in seinem eigenen Ordner ein Schema für das, was das Crewmitglied angibt, und je eine Vorlage für die Karte und den Pull Request.
 Bitte deinen ersten Offizier um einen, etwa „Erstelle einen Leitfaden, der Merge-Karten einen Abschnitt Bildschirmleser hinzufügt, mit jeder vorgelesenen Seite.“
 Die nächste Merge-Karte zeigt den Abschnitt, ohne ein Update von Infinitary.
+Ein Leitfaden kann die Tabelle Live validation der Merge-Karte auf dieselbe Weise neu zeichnen, etwa „Erstelle einen Leitfaden, der Live validation als eine Zeile pro Szenario zeigt.“
+Infinitary füllt sie aus seiner eigenen Aufzeichnung dessen, was live geprüft wurde, sodass das Crewmitglied sie nie schreibt.
 
 ## Einen mitgelieferten Leitfaden zu deinem eigenen machen {#make-a-built-in-runbook-yours}
 
