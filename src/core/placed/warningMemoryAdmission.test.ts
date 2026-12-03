@@ -153,6 +153,71 @@ describe("The approved warning-only admission setting", () => {
     expect(decision.status).not.toBe("chosen");
   });
 
+  it("does not switch to installed memory when a warning sample expires during admission", async () => {
+    const rows = processesFromPs(
+      "  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026\n  119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026\n",
+    );
+    if (!rows) throw new Error("Recorded process rows could not be read");
+    let enabled = false;
+    let crossing = false;
+    let reads = 0;
+    const line = new LoadLine({
+      stateFile: join(scratchDir("warning-expiry-"), "holds.json"),
+      processes: async () => rows,
+      groupExists: () => true,
+      warningRoom: () => enabled,
+      now: () =>
+        crossing && ++reads > 2 ? RESOURCE_MAX_AGE_MS + 1 : crossing ? RESOURCE_MAX_AGE_MS : 0,
+    });
+    try {
+      line.observe(observation, rows, 0);
+      expect(
+        (
+          await line
+            .forTask("large")
+            .claim({ pid: 118, demand: { cpu: 1, memoryBytes: 4 * 1024 ** 3 } })
+        ).state,
+      ).toBe("waiting");
+      enabled = true;
+      crossing = true;
+      line.reconsider();
+      expect(line.snapshot().runs.find((run) => run.taskId === "large")?.state).toBe("waiting");
+    } finally {
+      line.dispose();
+    }
+  });
+
+  it("uses one warning sample to explain a wait when the reading expires during snapshot", async () => {
+    const rows = processesFromPs(
+      "  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026\n  119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026\n",
+    );
+    if (!rows) throw new Error("Recorded process rows could not be read");
+    let crossing = false;
+    let reads = 0;
+    const line = new LoadLine({
+      stateFile: join(scratchDir("warning-snapshot-expiry-"), "holds.json"),
+      processes: async () => rows,
+      groupExists: () => true,
+      warningRoom: () => false,
+      now: () =>
+        crossing && ++reads > 1 ? RESOURCE_MAX_AGE_MS + 1 : crossing ? RESOURCE_MAX_AGE_MS : 0,
+    });
+    try {
+      line.observe(observation, rows, 0);
+      expect(
+        (
+          await line
+            .forTask("waiting")
+            .claim({ pid: 118, demand: { cpu: 1, memoryBytes: 1024 ** 3 } })
+        ).state,
+      ).toBe("waiting");
+      crossing = true;
+      expect(line.snapshot().runs.find((run) => run.taskId === "waiting")?.reason).toBe("pressure");
+    } finally {
+      line.dispose();
+    }
+  });
+
   it("keeps an explicit override on the ordinary credit path when warning room is too small", async () => {
     const rows = processesFromPs(
       "  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026\n  119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026\n",

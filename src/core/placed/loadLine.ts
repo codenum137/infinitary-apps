@@ -56,6 +56,10 @@ const heldSchema = z.object({
   admissionOrder: z.number().int().nonnegative().optional(),
 });
 type Held = z.infer<typeof heldSchema>;
+type FreshObservation = {
+  value: Extract<ResourceObservation, { status: "sampled" }>;
+  ageMs: number;
+};
 
 /** The journal keeps its newest lines within this size; the oldest half drops. */
 export const JOURNAL_MAX_BYTES = 1024 * 1024;
@@ -161,8 +165,8 @@ export class LoadLine {
   private memoryMeasured = false;
   /**
    * Memory counted as used outside every held group, read when each running run was
-   * first seen running with a measured table. Never restored: a run restored after a
-   * restart starts its baseline at its first reading.
+   * first seen with a comparable sample and measured table. Warning-admitted runs
+   * need normal pressure; after restart every run waits for its first comparable sample.
    */
   private readonly baselines = new Map<string, number>();
   /** Running holds whose admitted program has exited while other group members live on. */
@@ -381,8 +385,10 @@ export class LoadLine {
     // A wall clock set back reads as no wait yet, never a negative one.
     const elapsed = (at: number) => Math.max(0, Math.floor(wall - at));
     const age = (held: Held) => (held.joined === undefined ? {} : { ageMs: elapsed(held.joined) });
-    const unavailable = this.capacity();
-    const memory = this.observation()?.value.memory;
+    const current = this.observation();
+    const warningEnabled = this.options.warningRoom?.() === true;
+    const unavailable = this.capacity(current, warningEnabled);
+    const memory = current?.value.memory;
     return {
       runs: this.held.map((held): LoadRun => {
         if (held.state === "running") {
@@ -398,7 +404,7 @@ export class LoadLine {
         }
         const ahead = waiting++;
         const reason =
-          memory && pressureBlocksAdmission(memory, this.options.warningRoom?.() === true)
+          memory && pressureBlocksAdmission(memory, warningEnabled)
             ? "pressure"
             : unavailable === null
               ? "unavailable"
@@ -491,7 +497,7 @@ export class LoadLine {
     }
     // Again with the group's birth stamp: the move may have been asked during the read.
     if (this.leavesForMove(taskId, row.pid, row.started)) throw this.moveRefusal();
-    const most = this.most();
+    const most = this.most(this.observation());
     if (most !== undefined && demand.memoryBytes > most && !this.options.overridden?.(taskId))
       throw new Error(
         `This run declares ${Math.ceil(demand.memoryBytes / MIB)} MiB of memory, more than this computer can ever give one run. Declare at most ${Math.floor(most / MIB)} MiB, its installed memory less the margin; nothing started.`,
@@ -661,9 +667,7 @@ export class LoadLine {
     return claim;
   }
 
-  private observation():
-    | { value: Extract<ResourceObservation, { status: "sampled" }>; ageMs: number }
-    | undefined {
+  private observation(): FreshObservation | undefined {
     if (!this.latest) return undefined;
     const age = this.now() - this.latest.at;
     const { observation } = this.latest;
@@ -673,8 +677,8 @@ export class LoadLine {
   }
 
   /** The most memory one run can ever get here: installed less the margin, from a fresh reading. */
-  private most(): number | undefined {
-    const total = this.observation()?.value.memory.totalBytes;
+  private most(current: FreshObservation | undefined): number | undefined {
+    const total = current?.value.memory.totalBytes;
     return total === undefined
       ? undefined
       : Math.max(0, Math.floor(total - memoryMarginBytes(total)));
@@ -685,8 +689,7 @@ export class LoadLine {
    * fresh reading with a process table. Without the table a group's own memory cannot
    * be told from memory outside it, so there is no figure.
    */
-  private outsideUsed(): number | undefined {
-    const current = this.observation();
+  private outsideUsed(current: FreshObservation | undefined): number | undefined {
     if (!current || !this.memoryMeasured) return undefined;
     const used = memoryUsedBytes(current.value.memory);
     if (used === undefined) return undefined;
@@ -695,11 +698,9 @@ export class LoadLine {
     return used - resident;
   }
 
-  private capacity(): LoadDemand | null {
-    const current = this.observation();
+  private capacity(current: FreshObservation | undefined, warningRoom: boolean): LoadDemand | null {
     if (!current) return null;
     const { value: observation, ageMs } = current;
-    const warningRoom = this.options.warningRoom?.() === true;
     if (pressureBlocksAdmission(observation.memory, warningRoom)) return null;
     return resourceCapacity(
       {
@@ -714,7 +715,9 @@ export class LoadLine {
 
   private admit(): void {
     this.check();
-    const most = this.most();
+    const current = this.observation();
+    const warningEnabled = this.options.warningRoom?.() === true;
+    const most = this.most(current);
     if (most !== undefined) {
       // Saved before refusals existed, or claimed without a fresh reading: it can never start.
       const never = this.held.filter(
@@ -732,13 +735,13 @@ export class LoadLine {
     }
     this.leaveForMoves();
     this.markFront();
-    const remaining = this.capacity();
+    const remaining = this.capacity(current, warningEnabled);
     const warningRoom = warningRoomEligible(
-      this.observation()?.value.memory ?? { totalBytes: 0, freeBytes: 0 },
-      this.options.warningRoom?.() === true,
+      current?.value.memory ?? { totalBytes: 0, freeBytes: 0 },
+      warningEnabled,
     );
-    const outside = warningRoom ? undefined : this.outsideUsed();
-    const normalMemory = this.observation()?.value.memory.memoryPressure === "normal";
+    const outside = warningRoom ? undefined : this.outsideUsed(current);
+    const normalMemory = current?.value.memory.memoryPressure === "normal";
     const heldById = new Map(this.held.map((held) => [held.id, held]));
     let running = 0;
     if (remaining) {
@@ -762,8 +765,8 @@ export class LoadLine {
       // Memory a run uses outside its group, such as a model server's or GPU-only buffers,
       // is in the reading but not in its resident memory, so the line above charged it
       // once as used and again inside the declaration (INF-7518). Growth in that outside
-      // memory since a run's admission is credited back up to its unused declaration,
-      // newest run first, so no growth is credited twice and none from before its start.
+      // memory since a run's first comparable sample is credited back up to its unused
+      // declaration, newest run first, so no growth is credited twice.
       if (outside !== undefined) {
         let credited = 0;
         const newestFirst = [...this.baselines]
@@ -792,7 +795,7 @@ export class LoadLine {
       (latest, held) => Math.max(latest, held.admissionOrder ?? 0),
       0,
     );
-    const pressure = this.observation()?.value.memory.memoryPressure;
+    const pressure = current?.value.memory.memoryPressure;
     const compared = (): LoadDemand | null =>
       remaining === null
         ? null
