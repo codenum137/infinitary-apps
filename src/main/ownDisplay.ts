@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { accessSync, constants, lstatSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { join } from "node:path";
 import { hostEnv } from "@core/hostEnv";
 import { findOnPath } from "@core/userBin";
@@ -28,6 +29,9 @@ const AUTH_FILE = "display.auth";
 
 /** Where Xvfb makes its socket file, a path built into it. */
 const X_SOCKET_DIR = "/tmp/.X11-unix";
+
+/** The highest display number an X server takes. */
+const LAST_DISPLAY = 65_535;
 
 export type OwnDisplay = { display: string; stop: () => void };
 
@@ -60,6 +64,8 @@ export async function startOwnDisplay(options: {
   // A fresh key each start, only this user's to read.
   rmSync(auth, { force: true });
   writeFileSync(auth, xauthority(randomBytes(16)), { mode: 0o600, flag: "wx" });
+  const claimed = await claimFreeDisplay();
+  if (!claimed) return null;
   // Xvfb runs under a small keeper in a session of its own, which ends it
   // once this process is gone - its end of the keeper's input closes then -
   // so the display outlives every window Chromium closes on the way out, and
@@ -72,6 +78,7 @@ export async function startOwnDisplay(options: {
         "-c",
         '"$0" "$@" & x=$!; read -r _; kill "$x" 2>/dev/null; wait "$x"',
         xvfb,
+        `:${claimed.number}`,
         "-displayfd",
         "3",
         "-auth",
@@ -86,6 +93,7 @@ export async function startOwnDisplay(options: {
       { env: hostEnv(), stdio: ["pipe", "ignore", "ignore", "pipe"], detached: true },
     );
   } catch {
+    claimed.release();
     return null;
   }
   const number = await new Promise<string | null>((resolve) => {
@@ -108,7 +116,10 @@ export async function startOwnDisplay(options: {
       resolve(null);
     });
   });
-  const stop = () => keeper.stdin?.end();
+  const stop = () => {
+    keeper.stdin?.end();
+    claimed.release();
+  };
   keeper.stdio[3]?.destroy();
   if (number === null) {
     stop();
@@ -119,6 +130,55 @@ export async function startOwnDisplay(options: {
   env.DISPLAY = display;
   env.XAUTHORITY = auth;
   return { display, stop };
+}
+
+/**
+ * Claims the lowest display no X server holds, for Xvfb to start on by name.
+ * Left to choose with `-displayfd`, Xvfb skips a display only where its
+ * listeners fail to bind, and `-displayfd` also stops it reading or making
+ * the display's lock: so where a session's Xwayland holds `:0` by its lock
+ * and socket file alone, with no abstract socket - Hyprland's default -
+ * Xvfb binds the free abstract name, deletes Xwayland's socket file and
+ * binds its own there, and the session's X programs reach Xvfb instead.
+ *
+ * A display is free here with no lock, no socket file and a free abstract
+ * name. The claim is a lock in the X servers' own format naming this
+ * process, made only where none is, so another X server that reads locks
+ * and another work mode's Xvfb both leave the display alone; `release`
+ * removes it once Xvfb is gone.
+ */
+async function claimFreeDisplay(): Promise<{ number: number; release: () => void } | null> {
+  for (let number = 0; number <= LAST_DISPLAY; number += 1) {
+    const lock = `/tmp/.X${number}-lock`;
+    if (present(lock) || present(`${X_SOCKET_DIR}/X${number}`)) continue;
+    if (!(await abstractNameFree(`${X_SOCKET_DIR}/X${number}`))) continue;
+    try {
+      writeFileSync(lock, `${String(process.pid).padStart(10)}\n`, { mode: 0o444, flag: "wx" });
+    } catch {
+      continue;
+    }
+    return { number, release: () => rmSync(lock, { force: true }) };
+  }
+  return null;
+}
+
+/** Whether anything, a dangling link included, is at `path`. */
+function present(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether no listener holds the abstract socket `name`, the one X clients try first. */
+function abstractNameFree(name: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const probe = createServer();
+    probe.once("error", () => resolve(false));
+    probe.listen({ path: `\0${name}` }, () => probe.close(() => resolve(true)));
+  });
 }
 
 /**
