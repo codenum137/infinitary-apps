@@ -65,7 +65,8 @@ The shared `resourceCapacity` owner retains the existing placement margins: 80 p
 With no admitted run, the first waiting request starts when its memory declaration is at most installed memory less that same memory margin, regardless of processor load or today's available memory (INF-1685 and INF-2165, direction A).
 It still needs a fresh reading with a memory figure and normal pressure.
 On the home Mac, the optional Settings → General warning-memory switch instead requires the first run to fit measured memory room during warning pressure.
-A claim that declares more memory than that, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
+A claim that declares more than installed memory less the margin, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
+A claim within that limit waits when measured warning-pressure room is insufficient.
 A waiting run that can never fit, such as one saved before this rule or claimed without a fresh reading, leaves the line at the next fresh reading, and its next claim is refused.
 Further requests need 80 percent of whole-computer observed idle processors, minus the full processor declarations of admitted starts not yet covered by a qualifying aggregate interval.
 There is no admitted-group CPU add-back or persistent maximum-of-declared-and-measured charge after coverage.

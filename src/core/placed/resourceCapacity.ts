@@ -1,6 +1,6 @@
 import type { LoadDemand } from "@shared/load";
 import type { ComputerResourceReading, ResourceMemory } from "@shared/resources";
-import { warningRoomEligible } from "./memoryUsed";
+import { admissionMemoryUsedBytes, warningRoomEligible } from "./memoryUsed";
 
 export { warningRoomEligible } from "./memoryUsed";
 
@@ -10,10 +10,17 @@ export function memoryMarginBytes(totalBytes: number): number {
 }
 
 /** The existing placement margins, shared with declared heavy-run admission. */
-export function resourceCapacity(reading: ComputerResourceReading): LoadDemand | null {
-  if (reading.status !== "fresh" || reading.memoryUsedBytes === undefined) return null;
+export function resourceCapacity(
+  reading: ComputerResourceReading,
+  warningRoom = false,
+): LoadDemand | null {
+  if (reading.status !== "fresh") return null;
   const { cpu, memory } = reading.observation;
-  const usable = memory.totalBytes - reading.memoryUsedBytes;
+  const used = warningRoomEligible(memory, warningRoom)
+    ? admissionMemoryUsedBytes(memory, true)
+    : reading.memoryUsedBytes;
+  if (used === undefined) return null;
+  const usable = memory.totalBytes - used;
   return {
     cpu: cpu.logicalCpus * cpu.idleFraction * 0.8,
     memoryBytes: Math.max(0, Math.floor(usable - memoryMarginBytes(memory.totalBytes))),

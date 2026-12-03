@@ -153,6 +153,59 @@ describe("The approved warning-only admission setting", () => {
     expect(decision.status).not.toBe("chosen");
   });
 
+  it("uses the first normal sample as the outside-memory baseline after warning admission is switched off", async () => {
+    const rows = processesFromPs(
+      "  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026\n  119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026\n",
+    );
+    if (!rows) throw new Error("Recorded process rows could not be read");
+    let enabled = true;
+    const line = new LoadLine({
+      stateFile: join(scratchDir("warning-baseline-"), "holds.json"),
+      processes: async () => rows,
+      groupExists: () => true,
+      warningRoom: () => enabled,
+    });
+    try {
+      line.observe(observation, rows);
+      expect(
+        (
+          await line
+            .forTask("model")
+            .claim({ pid: 118, demand: { cpu: 1, memoryBytes: 3 * 1024 ** 3 } })
+        ).state,
+      ).toBe("running");
+      enabled = false;
+      line.reconsider();
+      line.observe(
+        { ...observation, sequence: 2, memory: { ...memory, memoryPressure: undefined } },
+        rows,
+      );
+      const normal = {
+        ...observation,
+        sequence: 3,
+        memory: { ...memory, memoryPressure: "normal" as const },
+      };
+      line.observe(normal, rows);
+      line.observe(
+        {
+          ...normal,
+          sequence: 4,
+          memory: { ...normal.memory, inactiveBytes: normal.memory.inactiveBytes - 1024 ** 3 },
+        },
+        rows,
+      );
+      expect(
+        (
+          await line
+            .forTask("next")
+            .claim({ pid: 119, demand: { cpu: 1, memoryBytes: 2_600_000_000 } })
+        ).state,
+      ).toBe("running");
+    } finally {
+      line.dispose();
+    }
+  });
+
   it("admits a fitting first run under warning, without the lone-run exception for a run that exceeds measured room", async () => {
     const rows = processesFromPs(
       "  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026\n  119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026\n",

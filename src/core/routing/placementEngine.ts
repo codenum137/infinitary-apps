@@ -19,8 +19,7 @@ import {
   validResourceMemory,
 } from "@shared/resources";
 import type { ComputerResourceReading } from "../placed/computerResources";
-import { admissionMemoryUsedBytes } from "../placed/memoryUsed";
-import { resourceCapacity, warningRoomEligible } from "../placed/resourceCapacity";
+import { resourceCapacity } from "../placed/resourceCapacity";
 import type { RoutePreview, RouteResult } from "./router";
 
 export type ResolvedPlacementRequirements = {
@@ -542,10 +541,7 @@ function resourceRejection(reading: ComputerResourceReading): PlacementRejection
 function capacityOf(candidate: PlacementCandidate, warningRoom: boolean): PlacementDemand | null {
   const reading = candidate.resources;
   if (resourceRejection(reading) || reading.status !== "fresh") return null;
-  if (!warningRoomEligible(reading.observation.memory, warningRoom))
-    return resourceCapacity(reading);
-  const memoryUsedBytes = admissionMemoryUsedBytes(reading.observation.memory, true);
-  return resourceCapacity({ ...reading, memoryUsedBytes });
+  return resourceCapacity(reading, warningRoom);
 }
 
 function validDemand(demand: PlacementDemand): boolean {

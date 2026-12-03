@@ -1,8 +1,7 @@
 import type { LoadDemand, LoadRun } from "@shared/load";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { TypedWake } from "../orchestrator/wakes";
-import { admissionMemoryUsedBytes } from "./memoryUsed";
-import { pressureBlocksAdmission, resourceCapacity, warningRoomEligible } from "./resourceCapacity";
+import { pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 
 export const LINE_WAIT_BOUND_MS = 30 * 60_000;
 const ONCE_PREFIX = "line-wait:";
@@ -54,14 +53,7 @@ export class LineWait {
         pressureBlocksAdmission(reading.observation.memory, warningRoom)
       )
         return [];
-      const room = resourceCapacity(
-        warningRoomEligible(reading.observation.memory, warningRoom)
-          ? {
-              ...reading,
-              memoryUsedBytes: admissionMemoryUsedBytes(reading.observation.memory, true),
-            }
-          : reading,
-      );
+      const room = resourceCapacity(reading, warningRoom);
       return room ? [{ computerId, label, room }] : [];
     });
     const keyed = (run: LoadRun): TaskRun => ({
@@ -70,17 +62,10 @@ export class LineWait {
     });
     for (const { computerId, label, load, reading } of view.computers) {
       if (load?.status !== "fresh") continue;
-      const sourceRoom =
-        reading.status === "fresh" &&
-        warningRoomEligible(
-          reading.observation.memory,
-          computerId === null && this.options.warningRoom?.() === true,
-        )
-          ? resourceCapacity({
-              ...reading,
-              memoryUsedBytes: admissionMemoryUsedBytes(reading.observation.memory, true),
-            })
-          : resourceCapacity(reading);
+      const sourceRoom = resourceCapacity(
+        reading,
+        computerId === null && this.options.warningRoom?.() === true,
+      );
       let running: TaskRun[] | undefined;
       for (const run of load.runs) {
         const { ageMs } = run;

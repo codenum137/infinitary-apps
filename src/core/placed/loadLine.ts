@@ -24,7 +24,7 @@ import {
 } from "@shared/resources";
 import { z } from "zod";
 import { hostPlatform } from "../platform";
-import { admissionMemoryUsedBytes, memoryUsedBytes } from "./memoryUsed";
+import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
 import { processRoots } from "./processRoots";
 import {
@@ -681,11 +681,20 @@ export class LoadLine {
   /**
    * Memory counted as used less every held group's measured resident memory, from a
    * fresh reading with a process table. Without the table a group's own memory cannot
-   * be told from memory outside it, so there is no figure.
+   * be told from memory outside it, so there is no figure. Mac readings without
+   * normal pressure use a different estimate and cannot anchor later normal readings.
    */
   private outsideUsed(): number | undefined {
     const current = this.observation();
-    if (!current || !this.memoryMeasured) return undefined;
+    if (
+      !current ||
+      !this.memoryMeasured ||
+      current.value.memory.memoryPressure === "warning" ||
+      current.value.memory.memoryPressure === "critical" ||
+      (current.value.memory.availableBytes === undefined &&
+        current.value.memory.memoryPressure !== "normal")
+    )
+      return undefined;
     const used = memoryUsedBytes(current.value.memory);
     if (used === undefined) return undefined;
     let resident = 0;
@@ -699,12 +708,15 @@ export class LoadLine {
     const { value: observation, ageMs } = current;
     const warningRoom = this.options.warningRoom?.() === true;
     if (pressureBlocksAdmission(observation.memory, warningRoom)) return null;
-    return resourceCapacity({
-      status: "fresh",
-      observation,
-      ageMs,
-      memoryUsedBytes: admissionMemoryUsedBytes(observation.memory, warningRoom),
-    });
+    return resourceCapacity(
+      {
+        status: "fresh",
+        observation,
+        ageMs,
+        memoryUsedBytes: memoryUsedBytes(observation.memory),
+      },
+      warningRoom,
+    );
   }
 
   private admit(): void {

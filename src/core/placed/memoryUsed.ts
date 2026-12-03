@@ -19,12 +19,15 @@ export function memoryUsedBytes(memory: ResourceMemory): number | undefined {
   return clampUsed(memory.totalBytes, memory.totalBytes - macFreeBytes(memory));
 }
 
-/** Free bytes Automatic counts on a Mac, capped at installed memory. */
-function macFreeBytes(memory: ResourceMemory): number {
-  const handedBack = Math.min(
+function reclaimableBytes(memory: ResourceMemory): number {
+  return Math.min(
     memory.totalBytes,
     memory.freeBytes + (memory.purgeableBytes ?? 0) + (memory.fileBackedBytes ?? 0),
   );
+}
+
+function macFreeBytes(memory: ResourceMemory): number {
+  const handedBack = reclaimableBytes(memory);
   if (memory.memoryPressure === "warning" || memory.memoryPressure === "critical") return 0;
   if (
     memory.memoryPressure !== "normal" ||
@@ -55,13 +58,7 @@ export function admissionMemoryUsedBytes(
   warningRoom: boolean,
 ): number | undefined {
   if (warningRoomEligible(memory, warningRoom)) {
-    return clampUsed(
-      memory.totalBytes,
-      memory.totalBytes -
-        memory.freeBytes -
-        (memory.purgeableBytes ?? 0) -
-        (memory.fileBackedBytes ?? 0),
-    );
+    return clampUsed(memory.totalBytes, memory.totalBytes - reclaimableBytes(memory));
   }
   return memoryUsedBytes(memory);
 }
