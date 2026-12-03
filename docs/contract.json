@@ -4246,6 +4246,17 @@
                 "formed": {
                   "type": "number"
                 },
+                "paused": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ]
+                },
                 "finished": {
                   "type": "array",
                   "items": {
@@ -4278,6 +4289,10 @@
                           "merged",
                           "closed"
                         ]
+                      },
+                      "stopped": {
+                        "type": "boolean",
+                        "const": true
                       },
                       "members": {
                         "type": "array",
@@ -5607,6 +5622,17 @@
                   "formed": {
                     "type": "number"
                   },
+                  "paused": {
+                    "type": "object",
+                    "properties": {
+                      "at": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "at"
+                    ]
+                  },
                   "finished": {
                     "type": "array",
                     "items": {
@@ -5639,6 +5665,10 @@
                             "merged",
                             "closed"
                           ]
+                        },
+                        "stopped": {
+                          "type": "boolean",
+                          "const": true
                         },
                         "members": {
                           "type": "array",
@@ -7316,6 +7346,17 @@
               "formed": {
                 "type": "number"
               },
+              "paused": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "at"
+                ]
+              },
               "finished": {
                 "type": "array",
                 "items": {
@@ -7348,6 +7389,10 @@
                         "merged",
                         "closed"
                       ]
+                    },
+                    "stopped": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "members": {
                       "type": "array",
@@ -7622,6 +7667,91 @@
         ]
       }
     },
+    "inf:repos:batch-control": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "control": {
+                    "type": "string",
+                    "const": "start-now"
+                  }
+                },
+                "required": [
+                  "control"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "control": {
+                    "type": "string",
+                    "const": "pause"
+                  }
+                },
+                "required": [
+                  "control"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "control": {
+                    "type": "string",
+                    "const": "resume"
+                  }
+                },
+                "required": [
+                  "control"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "control": {
+                    "type": "string",
+                    "const": "stop"
+                  },
+                  "head": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "control",
+                  "head"
+                ]
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
     "inf:batches:list": {
       "effect": "read",
       "reach": "views",
@@ -7675,6 +7805,16 @@
                   ]
                 },
                 "nextBatchAt": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "paused": {
                   "anyOf": [
                     {
                       "type": "number"
@@ -7758,6 +7898,9 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "head": {
+                          "type": "string"
                         },
                         "since": {
                           "type": "number"
@@ -8120,6 +8263,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "stopped": {
+                        "type": "boolean"
                       },
                       "members": {
                         "type": "array",
@@ -15636,6 +15782,17 @@
               "formed": {
                 "type": "number"
               },
+              "paused": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "at"
+                ]
+              },
               "finished": {
                 "type": "array",
                 "items": {
@@ -15668,6 +15825,10 @@
                         "merged",
                         "closed"
                       ]
+                    },
+                    "stopped": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "members": {
                       "type": "array",
@@ -93264,6 +93425,7 @@
                       "projects-folder",
                       "custom-connection-file",
                       "project-batch-answer",
+                      "project-batch-control",
                       "cost-limit",
                       "summary-point",
                       "notifications",
@@ -93942,6 +94104,7 @@
                       "projects-folder",
                       "custom-connection-file",
                       "project-batch-answer",
+                      "project-batch-control",
                       "cost-limit",
                       "summary-point",
                       "notifications",
@@ -121386,6 +121549,7 @@
                       "projects-folder",
                       "custom-connection-file",
                       "project-batch-answer",
+                      "project-batch-control",
                       "cost-limit",
                       "summary-point",
                       "notifications",
@@ -122064,6 +122228,7 @@
                       "projects-folder",
                       "custom-connection-file",
                       "project-batch-answer",
+                      "project-batch-control",
                       "cost-limit",
                       "summary-point",
                       "notifications",

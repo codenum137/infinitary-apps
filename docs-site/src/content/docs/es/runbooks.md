@@ -1,5 +1,5 @@
 ---
-source: e7bdc56a596a1f24
+source: c86d45fc05b40506
 title: Manuales
 description: La guía escrita que siguen tu primer oficial y tu tripulación para tipos de trabajo, y cómo activarla o desactivarla, leerla y crear o agregar la tuya.
 ---
@@ -54,6 +54,7 @@ Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **P
   Consulta [Lo que puedes pedir](/es/what-you-can-ask-for/#a-subject-learned-across-days).
 - **Batched pull requests**: fusiona juntos tus cambios aprobados como una solicitud de incorporación de cambios del lote, para que sus comprobaciones se ejecuten una sola vez.
   Actívalo para elegir solicitudes de incorporación de cambios por lotes para un proyecto en Configuración → **Proyectos**.
+  Su panel **Lotes** puede empezar, pausar, reanudar y detener los lotes de un proyecto.
   Consulta [Proyectos](/es/projects/#how-changes-reach-your-project).
 - **Pull request comments**: un tripulante responde los comentarios de su solicitud de incorporación de cambios hasta que se fusiona.
   Hace por sí mismo las correcciones claras, y te trae las dudosas como una elección.

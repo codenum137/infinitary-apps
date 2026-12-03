@@ -1,5 +1,5 @@
 ---
-source: e7bdc56a596a1f24
+source: c86d45fc05b40506
 title: Procédures
 description: Les consignes écrites que suivent votre second et votre équipage pour certains types de travail, et comment les activer ou les désactiver, les lire, créer les vôtres ou en ajouter.
 ---
@@ -54,6 +54,7 @@ Six restent désactivées jusqu’à ce que vous les activiez : **Demandes de t
   Voir [Ce que vous pouvez demander](/fr/what-you-can-ask-for/#a-subject-learned-across-days).
 - **Demandes de tirage groupées** : fusionne vos modifications approuvées ensemble en une seule demande de tirage groupée, pour que leurs vérifications ne s’exécutent qu’une fois.
   Activez-la pour choisir les demandes de tirage groupées pour un projet dans Réglages → **Projets**.
+  Son panneau **Lots** peut démarrer, mettre en pause, reprendre et arrêter les lots d’un projet.
   Voir [Projets](/fr/projects/#how-changes-reach-your-project).
 - **Commentaires de demande de tirage** : un équipier répond aux commentaires sur sa demande de tirage jusqu’à sa fusion.
   Il fait seul les corrections claires, et vous soumet les moins claires sous forme de choix.
