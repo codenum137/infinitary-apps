@@ -1,5 +1,5 @@
 ---
-source: 45d40eff87505e7d
+source: aa491a1c655e657b
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---
@@ -10,8 +10,8 @@ As setas para cima e para baixo passam de uma para outra, e Escape ou **Voltar**
 
 Você também pode pedir ao seu imediato para mudar um ajuste por você, como “mude para o tema claro” ou “ative a música ambiente”.
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes abertos em Geral: as doze seções à esquerda, de Geral a Dispositivos, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Excluir dados das tarefas e Redefinir o Infinitary." width="1040" height="661" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes abertos em Geral: as doze seções à esquerda, de Geral a Dispositivos, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Excluir dados das tarefas e Redefinir o Infinitary." width="1040" height="661" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes em Geral com o controle de alerta de memória desligado e outros ajustes próximos." width="1600" height="800" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes em Geral com o controle de alerta de memória desligado e outros ajustes próximos." width="1600" height="800" />
 
 ## As seções {#the-sections}
 
@@ -35,6 +35,8 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
 ## Geral {#general}
 
+- **Iniciar trabalho durante alertas de memória**, no Mac onde vive seu primeiro imediato, permite iniciar trabalhos na pressão amarela quando há memória recuperável medida suficiente.
+  A opção começa desligada; a pressão vermelha ainda bloqueia novos trabalhos e a mudança não interrompe os que já estão em andamento.
 - **Abrir ao fazer login** abre o Infinitary quando você faz login no seu computador.
 - **Mostrar no Dock**, no Mac, esconde o ícone do Dock quando está desligado, e a janela continua.
 - **Avisar quando meu imediato precisar de mim** manda um aviso discreto para decisões e relatórios enquanto a janela está em segundo plano.

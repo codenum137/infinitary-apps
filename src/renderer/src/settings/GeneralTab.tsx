@@ -88,6 +88,36 @@ function YourPanelsRow() {
   );
 }
 
+function WarningMemoryRow() {
+  const save = useSettingSave(() => window.infinitary.settings.getWarningMemoryAdmission());
+  useEffect(() => {
+    void save.refresh();
+  }, [save.refresh]);
+  return (
+    <SettingRow
+      id="warning-memory-admission"
+      error={save.error}
+      title={m.settingsGeneralWarningMemory()}
+      description={m.settingsGeneralWarningMemoryDescription()}
+      control={
+        <Switch
+          checked={save.value ?? false}
+          disabled={save.value === null || save.saving}
+          onChange={(enabled) => {
+            void save.save(async () => {
+              try {
+                return await window.infinitary.settings.setWarningMemoryAdmission(enabled);
+              } catch {
+                throw new Error(m.settingsSaveFailed());
+              }
+            });
+          }}
+        />
+      }
+    />
+  );
+}
+
 export function firstmateModelKey(model: PiModelRefView): string {
   return `${model.provider}/${model.id}`;
 }
@@ -643,6 +673,7 @@ export function GeneralTab() {
             />
           }
         />
+        {!remote && thisDesktop().mac && <WarningMemoryRow />}
         {!remote && <DictationRow />}
         {!remote && <YourPanelsRow />}
         <SettingRow

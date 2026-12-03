@@ -4,6 +4,11 @@ What a client of the home is written against: `docs/contract.json`, every core r
 A paired view, the helper and a native app read the same file.
 How the connection carries it is `docs/connection.md`; how a device pairs is `docs/devices.md`.
 
+## Memory warning admission
+
+The home exposes captain-only requests for the local Mac's warning-pressure admission setting (`warning-memory-admission`).
+Older clients have no control for the setting; absent or invalid values keep the original protection.
+
 ## Shared card sightings
 
 `card-current-update-seen` adds optional `currentUpdateId` and `currentUpdateSeen` snapshot fields and a separate `inf:cards:seen-update(cardId, lifecycleId, updateId)` request.

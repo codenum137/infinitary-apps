@@ -3287,6 +3287,8 @@
   {"said":{"m":"settingsGeneralTasksPurged","a":{"count":1}},"words":"1 task purged."},
   {"said":{"m":"settingsGeneralTasksPurged","a":{"count":2}},"words":"2 tasks purged."},
   {"said":{"m":"settingsGeneralTasksPurged","a":{"count":1234}},"words":"1,234 tasks purged."},
+  {"said":{"m":"settingsGeneralWarningMemory"},"words":"Start work during memory warnings"},
+  {"said":{"m":"settingsGeneralWarningMemoryDescription"},"words":"Use measured reclaimable memory during yellow pressure. Red pressure still blocks new work; existing work keeps running."},
   {"said":{"m":"settingsGeneralYourPanels"},"words":"Your panels"},
   {"said":{"m":"settingsGeneralYourPanelsOn"},"words":"The panels your first mate built for you and the ones you added. Off takes them all down until you turn them back on."},
   {"said":{"m":"settingsGeneralYourPanelsSafeMode"},"words":"Turned off after the app closed twice just after starting. Turn them back on when you are ready."},

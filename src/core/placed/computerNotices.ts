@@ -38,6 +38,7 @@ export function attachComputerNotices(
     broadcast: (event: FmEvent) => void;
     observeDaemon?: (view: ComputerResourcesView) => void;
     onHomeMac?: (computerId: string) => boolean;
+    warningRoom?: () => boolean;
   },
 ): void {
   const { tasks, inbox } = options;
@@ -83,6 +84,7 @@ export function attachComputerNotices(
   const heardDaemon = new Set(heard(fseventsdPrefix));
   const lineBlocked = new LineBlocked({ finished, leftBehind, notify: options.notify });
   const lineWait = new LineWait({
+    warningRoom: options.warningRoom,
     task: (id) => {
       const task = tasks.get(id);
       return (

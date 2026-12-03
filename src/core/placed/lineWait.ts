@@ -1,7 +1,8 @@
 import type { LoadDemand, LoadRun } from "@shared/load";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { TypedWake } from "../orchestrator/wakes";
-import { pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
+import { admissionMemoryUsedBytes } from "./memoryUsed";
+import { pressureBlocksAdmission, resourceCapacity, warningRoomEligible } from "./resourceCapacity";
 
 export const LINE_WAIT_BOUND_MS = 30 * 60_000;
 const ONCE_PREFIX = "line-wait:";
@@ -26,6 +27,7 @@ export class LineWait {
     private readonly options: {
       task: (taskId: string) => Pick<TaskRun, "key" | "taskState"> | undefined;
       takesWork: (computerId: string) => boolean;
+      warningRoom?: () => boolean;
       moveDestinations: (taskId: string, computers: Computer[]) => Promise<Computer[]>;
       snapshot: () => ComputerResourcesView;
       notify: (wake: TypedWake) => unknown;
@@ -46,9 +48,20 @@ export class LineWait {
     const ready = view.computers.flatMap(({ computerId, label, load, reading }) => {
       if (load?.status !== "fresh" || load.runs.length > 0) return [];
       if (computerId !== null && !this.options.takesWork(computerId)) return [];
-      if (reading.status !== "fresh" || pressureBlocksAdmission(reading.observation.memory))
+      const warningRoom = computerId === null && this.options.warningRoom?.() === true;
+      if (
+        reading.status !== "fresh" ||
+        pressureBlocksAdmission(reading.observation.memory, warningRoom)
+      )
         return [];
-      const room = resourceCapacity(reading);
+      const room = resourceCapacity(
+        warningRoomEligible(reading.observation.memory, warningRoom)
+          ? {
+              ...reading,
+              memoryUsedBytes: admissionMemoryUsedBytes(reading.observation.memory, true),
+            }
+          : reading,
+      );
       return room ? [{ computerId, label, room }] : [];
     });
     const keyed = (run: LoadRun): TaskRun => ({
@@ -57,7 +70,17 @@ export class LineWait {
     });
     for (const { computerId, label, load, reading } of view.computers) {
       if (load?.status !== "fresh") continue;
-      const sourceRoom = resourceCapacity(reading);
+      const sourceRoom =
+        reading.status === "fresh" &&
+        warningRoomEligible(
+          reading.observation.memory,
+          computerId === null && this.options.warningRoom?.() === true,
+        )
+          ? resourceCapacity({
+              ...reading,
+              memoryUsedBytes: admissionMemoryUsedBytes(reading.observation.memory, true),
+            })
+          : resourceCapacity(reading);
       let running: TaskRun[] | undefined;
       for (const run of load.runs) {
         const { ageMs } = run;

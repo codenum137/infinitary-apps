@@ -1,5 +1,5 @@
 ---
-source: 45d40eff87505e7d
+source: aa491a1c655e657b
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -10,8 +10,8 @@ Les flèches haut et bas passent de l’une à l’autre, et Escape ou **Retour*
 
 Vous pouvez aussi demander à votre second de changer un réglage pour vous, par exemple « passe au thème clair » ou « active la musique d’ambiance ».
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les douze sections sur la gauche, de Général à Appareils, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Effacer les données des tâches et Réinitialiser Infinitary." width="1040" height="661" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les douze sections sur la gauche, de Général à Appareils, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Effacer les données des tâches et Réinitialiser Infinitary." width="1040" height="661" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Réglages ouverts sur Général, avec le commutateur d’alerte mémoire désactivé et les autres réglages à proximité." width="1600" height="800" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Réglages ouverts sur Général, avec le commutateur d’alerte mémoire désactivé et les autres réglages à proximité." width="1600" height="800" />
 
 ## Les sections {#the-sections}
 
@@ -35,6 +35,8 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 
 ## Général {#general}
 
+- **Démarrer des tâches pendant les alertes mémoire**, sur le Mac où vit votre second, permet de démarrer des tâches en pression jaune si la mémoire récupérable mesurée suffit.
+  Cette option est désactivée par défaut ; la pression rouge bloque toujours les nouvelles tâches et ce réglage ne stoppe pas les tâches en cours.
 - **Ouvrir à la connexion** ouvre Infinitary quand vous vous connectez à votre ordinateur.
 - **Afficher dans le Dock**, sur un Mac, masque l’icône du Dock quand il est désactivé, tandis que la fenêtre reste.
 - **M’avertir quand mon second a besoin de moi** envoie une notification discrète pour les décisions et les rapports pendant que la fenêtre est à l’arrière-plan.

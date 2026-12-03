@@ -1,5 +1,5 @@
 ---
-source: 45d40eff87505e7d
+source: aa491a1c655e657b
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -10,8 +10,8 @@ Las flechas arriba y abajo se mueven entre ellas, y Escape o **Atrás** salen de
 
 También puedes pedirle a tu primer oficial que cambie una opción por ti, como «cambia al tema claro» o «activa la música ambiental».
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Configuración abierta en General: las doce secciones a la izquierda, de General a Devices, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Purge task data y Reset Infinitary." width="1040" height="661" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Configuración abierta en General: las doce secciones a la izquierda, de General a Devices, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Purge task data y Reset Infinitary." width="1040" height="661" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes en General con el interruptor de aviso de memoria desactivado y otros ajustes alrededor." width="1600" height="800" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes en General con el interruptor de aviso de memoria desactivado y otros ajustes alrededor." width="1600" height="800" />
 
 ## Las secciones {#the-sections}
 
@@ -35,6 +35,8 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 ## General {#general}
 
+- **Iniciar trabajo durante avisos de memoria**, en el Mac donde vive tu primer oficial, permite iniciar trabajo con presión amarilla si hay suficiente memoria recuperable medida.
+  Está desactivado por defecto; la presión roja sigue bloqueando el trabajo nuevo y cambiarlo no detiene el trabajo en curso.
 - **Abrir al iniciar sesión** abre Infinitary cuando inicias sesión en tu computadora.
 - **Mostrar en el Dock**, en una Mac, oculta el icono del Dock cuando está desactivado, mientras la ventana se queda.
 - **Avisarme cuando mi primer oficial me necesite** envía una notificación discreta para decisiones e informes mientras la ventana está en segundo plano.

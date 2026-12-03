@@ -4023,6 +4023,8 @@
 "settingsGeneralShowInDockDescription" = "Desligado oculta o ícone do Dock, e a janela continua.";
 "settingsGeneralStartAtLogin" = "Abrir ao fazer login";
 "settingsGeneralStartAtLoginDescription" = "Abre o Infinitary quando você faz login.";
+"settingsGeneralWarningMemory" = "Iniciar trabalho durante alertas de memória";
+"settingsGeneralWarningMemoryDescription" = "Na pressão amarela, usa a memória recuperável medida. A pressão vermelha ainda bloqueia novos trabalhos; os trabalhos em andamento continuam.";
 "settingsGeneralYourPanels" = "Seus painéis";
 "settingsGeneralYourPanelsOn" = "Os painéis que seu imediato criou para você e os que você adicionou. Desligado, todos saem até você ligá-los de novo.";
 "settingsGeneralYourPanelsSafeMode" = "Desligados porque o app fechou duas vezes logo depois de abrir. Ligue-os de novo quando quiser.";

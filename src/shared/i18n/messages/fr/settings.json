@@ -775,6 +775,8 @@
     "many": "{count} tâches effacées.",
     "other": "{count} tâches effacées."
   },
+  "settingsGeneralWarningMemory": "Démarrer des tâches pendant les alertes mémoire",
+  "settingsGeneralWarningMemoryDescription": "En pression jaune, utilise la mémoire récupérable mesurée. La pression rouge bloque toujours les nouvelles tâches ; les tâches en cours continuent.",
   "settingsGeneralYourPanels": "Vos panneaux",
   "settingsGeneralYourPanelsOn": "Les panneaux que votre second a créés pour vous et ceux que vous avez ajoutés. Désactivé, ils sont tous retirés jusqu’à ce que vous les réactiviez.",
   "settingsGeneralYourPanelsSafeMode": "Désactivés car l’app s’est fermée deux fois juste après son démarrage. Réactivez-les quand vous le souhaitez.",

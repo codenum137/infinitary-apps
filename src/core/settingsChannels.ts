@@ -4,18 +4,25 @@ import { priceSteps } from "./models/priceSteps";
 import { modelLookup } from "./pi/modelRuntime";
 
 /**
- * Settings' channels that only hand their arguments to one service and emit
- * nothing: the runbook switches (docs/runbooks.md), the personal-resource
+ * Settings' channels that emit nothing: the runbook switches (docs/runbooks.md), the personal-resource
  * switch, which sends the home's set to its computers when it turns on, and
  * the app's cost limit (docs/usage.md, "The cost limit"), the reporting
  * connection (docs/usage-report.md) and where long conversations summarize
- * (INF-6693). The dispatcher
+ * (INF-6693), and the local warning-admission setting, which wakes the load line.
+ * The dispatcher
  * spreads them into its table, so it stays under the size check's ceiling.
  */
 export function plainSettingsChannels(
   services: Pick<
     CoreServices,
-    "runbooks" | "costLimit" | "settings" | "usage" | "auth" | "availableModels" | "slots"
+    | "runbooks"
+    | "costLimit"
+    | "settings"
+    | "usage"
+    | "auth"
+    | "availableModels"
+    | "slots"
+    | "loadLine"
   > &
     Partial<Pick<CoreServices, "placed">>,
 ) {
@@ -25,6 +32,12 @@ export function plainSettingsChannels(
       services.runbooks.copy(id, copyId, name),
     "inf:settings:runbooks:set": (id: string, enabled: boolean) =>
       services.runbooks.set(id, enabled),
+    "inf:settings:warning-memory:get": () => services.settings.getWarningMemoryAdmission(),
+    "inf:settings:warning-memory:set": (enabled: boolean) => {
+      services.settings.setWarningMemoryAdmission(enabled);
+      services.loadLine.reconsider();
+      return services.settings.getWarningMemoryAdmission();
+    },
     "inf:settings:personal-resources:get": () => services.settings.getPersonalResourcesEnabled(),
     "inf:settings:personal-resources:set": (enabled: boolean) => {
       services.settings.setPersonalResourcesEnabled(enabled);

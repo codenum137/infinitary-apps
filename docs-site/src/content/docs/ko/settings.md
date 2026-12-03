@@ -1,5 +1,5 @@
 ---
-source: 45d40eff87505e7d
+source: aa491a1c655e657b
 title: 설정
 description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반과 모양은 여기서 설명하며 나머지는 링크로 안내해요.
 ---
@@ -10,8 +10,8 @@ description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반�
 
 "라이트 테마로 바꿔 줘"나 "앰비언트 음악 켜 줘"처럼 일등항해사에게 설정을 바꿔 달라고 부탁할 수도 있어요.
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지 열두 항목, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 작업 데이터 완전 삭제, Infinitary 재설정 줄." width="1040" height="661" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지 열두 항목, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 작업 데이터 완전 삭제, Infinitary 재설정 줄." width="1040" height="661" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="설정의 일반 화면에서 메모리 경고 스위치가 꺼져 있고 주변에 다른 설정이 표시됩니다." width="1600" height="800" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="설정의 일반 화면에서 메모리 경고 스위치가 꺼져 있고 주변에 다른 설정이 표시됩니다." width="1600" height="800" />
 
 ## 항목 {#the-sections}
 
@@ -35,6 +35,8 @@ description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반�
 
 ## 일반 {#general}
 
+- 퍼스트메이트가 있는 Mac에서 **메모리 경고 중 작업 시작**을 켜면 노란색 압력에서 회수 가능한 메모리 여유가 충분할 때 새 작업을 시작합니다.
+  기본값은 꺼짐이며, 빨간색 압력에서는 새 작업을 막고 설정을 바꿔도 실행 중인 작업은 계속됩니다.
 - **로그인 시 시작**은 컴퓨터에 로그인할 때 Infinitary를 열어요.
 - Mac의 **Dock에 표시**는 끄면 창은 그대로 둔 채 Dock 아이콘을 숨겨요.
 - **일등항해사가 나를 필요로 할 때 알림**은 창이 뒤에 있을 때 결정과 보고를 조용한 알림으로 알려 줘요.

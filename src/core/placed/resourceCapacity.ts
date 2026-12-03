@@ -17,7 +17,20 @@ export function resourceCapacity(reading: ComputerResourceReading): LoadDemand |
   };
 }
 
-/** A pressure warning blocks heavy-run admission even where the sampled room fits. */
-export function pressureBlocksAdmission(memory: ResourceMemory): boolean {
-  return memory.memoryPressure === "warning" || memory.memoryPressure === "critical";
+/** Only a Mac reading can opt into counting reclaimable memory during a warning. */
+export function warningRoomEligible(memory: ResourceMemory, enabled: boolean): boolean {
+  return (
+    enabled &&
+    memory.memoryPressure === "warning" &&
+    memory.availableBytes === undefined &&
+    (memory.purgeableBytes !== undefined || memory.fileBackedBytes !== undefined)
+  );
+}
+
+/** A pressure warning blocks heavy-run admission unless the local policy permits its measured room. */
+export function pressureBlocksAdmission(memory: ResourceMemory, warningRoom = false): boolean {
+  return (
+    memory.memoryPressure === "critical" ||
+    (memory.memoryPressure === "warning" && !warningRoomEligible(memory, warningRoom))
+  );
 }

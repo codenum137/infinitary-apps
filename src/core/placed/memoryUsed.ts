@@ -39,6 +39,28 @@ function macFreeBytes(memory: ResourceMemory): number {
   );
 }
 
+/** Admission may count only memory macOS can hand back at warning pressure. */
+export function admissionMemoryUsedBytes(
+  memory: ResourceMemory,
+  warningRoom: boolean,
+): number | undefined {
+  if (
+    warningRoom &&
+    memory.memoryPressure === "warning" &&
+    memory.availableBytes === undefined &&
+    (memory.purgeableBytes !== undefined || memory.fileBackedBytes !== undefined)
+  ) {
+    return clampUsed(
+      memory.totalBytes,
+      memory.totalBytes -
+        memory.freeBytes -
+        (memory.purgeableBytes ?? 0) -
+        (memory.fileBackedBytes ?? 0),
+    );
+  }
+  return memoryUsedBytes(memory);
+}
+
 function clampUsed(totalBytes: number, used: number): number {
   if (!Number.isFinite(used)) return totalBytes;
   return Math.min(totalBytes, Math.max(0, used));

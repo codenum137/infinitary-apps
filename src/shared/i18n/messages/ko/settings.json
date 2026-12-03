@@ -743,6 +743,8 @@
     "plural": "count",
     "other": "작업 {count}개를 완전히 삭제했어요."
   },
+  "settingsGeneralWarningMemory": "메모리 경고 중 작업 시작",
+  "settingsGeneralWarningMemoryDescription": "노란색 압력에서는 측정된 회수 가능한 메모리를 사용합니다. 빨간색에서는 새 작업을 막고 실행 중인 작업은 계속합니다.",
   "settingsGeneralYourPanels": "내 패널",
   "settingsGeneralYourPanelsOn": "일등항해사가 만들어 준 패널과 직접 추가한 패널이에요. 끄면 다시 켤 때까지 모두 내려가요.",
   "settingsGeneralYourPanelsSafeMode": "앱이 시작 직후 두 번 닫혀서 꺼졌어요. 준비되면 다시 켜세요.",

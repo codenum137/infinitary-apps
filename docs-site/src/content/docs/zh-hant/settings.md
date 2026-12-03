@@ -1,5 +1,5 @@
 ---
-source: 45d40eff87505e7d
+source: aa491a1c655e657b
 title: 設定
 description: 設定的每個部分裡有什麼；這裡說明「一般」和「外觀」，其他部分附上連結。
 ---
@@ -10,8 +10,8 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 
 你也可以請大副幫你更改設定，例如「切換到淺色主題」或「開啟環境音樂」。
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的十二個部分，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、清除任務資料和重設 Infinitary 這幾列。" width="1040" height="661" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的十二個部分，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、清除任務資料和重設 Infinitary 這幾列。" width="1040" height="661" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="設定開啟在「一般」頁面，記憶體警告開關處於關閉狀態，旁邊顯示其他設定。" width="1600" height="800" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="設定開啟在「一般」頁面，記憶體警告開關處於關閉狀態，旁邊顯示其他設定。" width="1600" height="800" />
 
 ## 各個部分 {#the-sections}
 
@@ -35,6 +35,8 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 
 ## 一般 {#general}
 
+- **記憶體警告時啟動工作**在第一助理所在的 Mac 上開啟後，允許黃色壓力下有足夠可回收記憶體餘量的新工作啟動。
+  此設定預設關閉；紅色壓力仍會阻止新工作，變更設定不會停止執行中的工作。
 - **登入時啟動** 會在你登入電腦時打開 Infinitary。
 - **在 Dock 中顯示**（在 Mac 上）關閉時會隱藏 Dock 圖示，視窗則會保留。
 - **大副需要我時通知我** 會在視窗位於背景時，為決定和回報傳送安靜的通知。

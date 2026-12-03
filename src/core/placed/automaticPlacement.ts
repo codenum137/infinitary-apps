@@ -110,6 +110,7 @@ export class AutomaticPlacement {
     private readonly options: {
       tasks: TaskService;
       resources: ComputerResourceFeed;
+      warningRoom?: () => boolean;
       work: WorkDevices;
       devices: () => readonly DeviceView[];
       /** Whether a computer is connected on an older Firstmate and takes no new work. */
@@ -409,6 +410,7 @@ export class AutomaticPlacement {
         const basis = continued?.task;
         const basisComputer = continued ? { computerId: continued.computerId } : undefined;
         const decision = evaluatePlacement({
+          warningRoom: this.options.warningRoom?.() === true,
           requirements,
           candidates,
           ...(basisComputer ? { basisComputer } : {}),
@@ -616,6 +618,7 @@ export class AutomaticPlacement {
     candidates: readonly PlacementCandidate[],
   ): ComputerChoiceComputer[] {
     const decision = evaluatePlacement({
+      warningRoom: this.options.warningRoom?.() === true,
       requirements,
       candidates,
       reservations: this.options.tasks.placement.pendingPlacements().flatMap((task) =>

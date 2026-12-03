@@ -19,7 +19,8 @@ import {
   validResourceMemory,
 } from "@shared/resources";
 import type { ComputerResourceReading } from "../placed/computerResources";
-import { resourceCapacity } from "../placed/resourceCapacity";
+import { admissionMemoryUsedBytes } from "../placed/memoryUsed";
+import { resourceCapacity, warningRoomEligible } from "../placed/resourceCapacity";
 import type { RoutePreview, RouteResult } from "./router";
 
 export type ResolvedPlacementRequirements = {
@@ -162,6 +163,7 @@ export function evaluatePlacement(input: {
   requirements: ResolvedPlacementRequirements;
   candidates: readonly PlacementCandidate[];
   reservations: readonly PlacementReservation[];
+  warningRoom?: boolean;
   /** Explicit task/parent/review/local-only binding, resolved by the existing owner. */
   boundComputer?: { computerId: string | null };
   /** Soft locality, applied only among fully admitted candidates at the best model preference. */
@@ -177,12 +179,17 @@ export function evaluatePlacement(input: {
   pick?: { computerId: string | null; mode: "start" | "wait" };
 }): PlacementDecision {
   const { requirements } = input;
+  const localPhysicalId = input.warningRoom
+    ? input.candidates.find((candidate) => candidate.computerId === null)?.physicalComputerId
+    : null;
+  const localWarningRoom = (candidate: PlacementCandidate) =>
+    !!localPhysicalId && candidate.physicalComputerId === localPhysicalId;
   const groups = new Map<string, PlacementDemand>();
   // Multiple users on one physical machine never add capacity. Use the smallest
   // fresh estimate, including a peer whose own model/project cannot serve this task.
   for (const candidate of input.candidates) {
     if (!candidate.inReach || !candidate.workEnabled || !candidate.physicalComputerId) continue;
-    const capacity = capacityOf(candidate);
+    const capacity = capacityOf(candidate, localWarningRoom(candidate));
     if (!capacity) continue;
     const held = groups.get(candidate.physicalComputerId);
     groups.set(candidate.physicalComputerId, held ? minimum(held, capacity) : capacity);
@@ -232,7 +239,8 @@ export function evaluatePlacement(input: {
     if (!candidate.physicalComputerId) rejections.push("physical-computer-unknown");
     const resourceProblem = resourceRejection(candidate.resources);
     if (resourceProblem) rejections.push(resourceProblem);
-    else if (!capacityOf(candidate)) rejections.push("memory-unavailable");
+    else if (!capacityOf(candidate, localWarningRoom(candidate)))
+      rejections.push("memory-unavailable");
     if (!reservations) rejections.push("reservations-invalid");
     const capacity = groups.get(candidate.physicalComputerId ?? "") ?? null;
     const reserved = reservations?.get(candidate.physicalComputerId ?? "") ?? {
@@ -519,11 +527,14 @@ function resourceRejection(reading: ComputerResourceReading): PlacementRejection
   return null;
 }
 
-/** Room starts from installed memory minus the one figure on the reading. */
-function capacityOf(candidate: PlacementCandidate): PlacementDemand | null {
+/** Only local warning admission substitutes its estimate; other computers keep their reported figure. */
+function capacityOf(candidate: PlacementCandidate, warningRoom: boolean): PlacementDemand | null {
   const reading = candidate.resources;
   if (resourceRejection(reading) || reading.status !== "fresh") return null;
-  return resourceCapacity(reading);
+  if (!warningRoomEligible(reading.observation.memory, warningRoom))
+    return resourceCapacity(reading);
+  const memoryUsedBytes = admissionMemoryUsedBytes(reading.observation.memory, true);
+  return resourceCapacity({ ...reading, memoryUsedBytes });
 }
 
 function validDemand(demand: PlacementDemand): boolean {

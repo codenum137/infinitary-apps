@@ -91,6 +91,7 @@ import { startHomeFseventsd } from "./placed/homeFseventsd";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
 import { shellGroupsOf } from "./placed/shellGroups";
+import { hostPlatform } from "./platform";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
@@ -662,6 +663,7 @@ export async function createServices(
     protectedIds: (providerId) => slots.protectedIds(providerId),
     // Late-bound: the board's presentation refresh is set up with the crew below.
     scheduleWorkPresentation: () => scheduleWorkPresentation(),
+    warningRoom: () => hostPlatform() === "darwin" && settings.getWarningMemoryAdmission(),
     // The build this Mac runs, which each computer is matched to (docs/devices.md, "Matching the home's build").
     ...(starter ? { homeBuild: starterBuild(starter) } : {}),
   });
@@ -937,6 +939,7 @@ export async function createServices(
     restartingOf: homeDevices.restartingOf,
     tasks,
     resources: computerResourceFeed,
+    warningRoom: () => hostPlatform() === "darwin" && settings.getWarningMemoryAdmission(),
     work: workDevices,
     devices: () => devices.list(),
     router,
@@ -1339,6 +1342,7 @@ export async function createServices(
     inbox,
     observeDaemon: (view) => fileEvents.observe(view),
     onHomeMac: (id) => homeDevices.pairing.onThisMac(id),
+    warningRoom: () => hostPlatform() === "darwin" && settings.getWarningMemoryAdmission(),
     broadcast: broadcastEvent,
   });
   // The freeze recorder, in alpha builds only (docs/freeze-recorder.md).

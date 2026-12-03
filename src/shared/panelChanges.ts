@@ -113,6 +113,10 @@ export const PANEL_CHANGES = {
   "cost-limit": true,
   "summary-point": true,
   notifications: true,
+  "warning-memory-admission": [
+    "ruling",
+    "Only the captain changes this computer's memory admission protection",
+  ],
   runbook: true,
   "runbook-copy": true,
   "personal-resources": true,

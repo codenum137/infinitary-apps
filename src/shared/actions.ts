@@ -13,6 +13,7 @@ import {
 import { automationValue } from "./automationActionValue";
 import { batchLines } from "./batchActions";
 import { shortCommit } from "./buildIdentity";
+import { cardSlug } from "./cardId";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
@@ -82,6 +83,7 @@ import { summaryPointLines } from "./summaryPointActions";
 import { tagLines } from "./tagActions";
 import type { ProjectView } from "./tasks";
 import { themeLines } from "./themeActions";
+import { warningMemoryLines } from "./warningMemoryActions";
 import { signInsUnansweredInEnglish, workSetupWordsInEnglish } from "./workSetupWords";
 
 /**
@@ -267,12 +269,6 @@ export function integrationSignInValue(
 
 export function isMultiMachineLine(line: Pick<ActionLine, "handover" | "multiMachine">): boolean {
   return line.handover === "devices" || line.multiMachine === true;
-}
-function cardSlug(id: string): string {
-  return id
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }
 function automationRule(current: unknown, id: unknown): AutomationRule {
   const list = current as AutomationList;
@@ -1496,6 +1492,7 @@ const actionLines = {
       return "usd" in limit ? `task cost limit ${formatUsd(limit.usd)}` : "no task cost limit";
     },
   },
+  ...warningMemoryLines,
   notifications: {
     area: "general",
     tier: "asked",

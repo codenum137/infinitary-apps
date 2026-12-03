@@ -64,6 +64,7 @@ Missing or stale readings admit nothing.
 The shared `resourceCapacity` owner retains the existing placement margins: 80 percent of observed idle processor capacity, and available memory minus the greater of 512 MiB or 10 percent of installed memory.
 With no admitted run, the first waiting request starts when its memory declaration is at most installed memory less that same memory margin, regardless of processor load or today's available memory (INF-1685 and INF-2165, direction A).
 It still needs a fresh reading with a memory figure and normal pressure.
+On the home Mac, the optional Settings → General warning-memory switch instead requires the first run to fit measured memory room during warning pressure.
 A claim that declares more memory than that, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
 A waiting run that can never fit, such as one saved before this rule or claimed without a fresh reading, leaves the line at the next fresh reading, and its next claim is refused.
 Further requests need 80 percent of whole-computer observed idle processors, minus the full processor declarations of admitted starts not yet covered by a qualifying aggregate interval.
@@ -91,7 +92,10 @@ While the run first in line does not fit, a later run that fits the measured roo
 After the window nothing passes until the first in line starts, so it waits at most the window plus the passing runs' lengths.
 A passing run never starts through the no-admitted-run exception, which belongs to the first in line.
 The window lives in memory: a run first in line restored after a restart counts as past its window, so a restart never lengthens its wait.
-A macOS warning or critical pressure reading suspends new admissions, passing ones included; normal pressure and fresh capacity allow the same line to advance.
+By default a macOS warning or critical pressure reading suspends new admissions, passing ones included; normal pressure and fresh capacity allow the same line to advance.
+The home Mac's optional warning-memory switch permits warning-pressure admissions that fit free, purgeable and file-backed memory less the existing margin and reservations; critical pressure still suspends them.
+The switch also applies to Automatic placement on the same physical Mac, takes effect on the next admission, and does not change the recorded memory reading or stop running work.
+While warning room is in use, the line does not credit outside-group memory growth against a running declaration.
 The resource-pressure Activity and first-mate wake carry the [file change service footprint](fseventsd.md) separately from resident memory when the Mac reports it.
 Each memory warning is one thing with an ID: memory, the computer, and when the warning began on the home's clock (`memory-warning:<computer or home>:<began, ms>`).
 A warning opens only on sustained pressure, the captain's numbers (INF-8213): a computer with no open warning opens one at a fresh warning or critical reading that comes at least 2 minutes after the first high reading of its stretch, or at a fresh critical reading at least 1 minute after the stretch's first critical one.

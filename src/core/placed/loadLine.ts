@@ -24,10 +24,15 @@ import {
 } from "@shared/resources";
 import { z } from "zod";
 import { hostPlatform } from "../platform";
-import { memoryUsedBytes } from "./memoryUsed";
+import { admissionMemoryUsedBytes, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
 import { processRoots } from "./processRoots";
-import { memoryMarginBytes, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
+import {
+  memoryMarginBytes,
+  pressureBlocksAdmission,
+  resourceCapacity,
+  warningRoomEligible,
+} from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { windowsJobs } from "./windowsProcesses";
 
@@ -190,6 +195,7 @@ export class LoadLine {
        */
       jobs?: LoadJobs;
       overridden?: (taskId: string) => boolean;
+      warningRoom?: () => boolean;
       /**
        * Whether the task's move off this computer waits for a safe pause: its
        * waiting runs leave the line and its claims are refused, so the command
@@ -390,7 +396,7 @@ export class LoadLine {
         }
         const ahead = waiting++;
         const reason =
-          memory && pressureBlocksAdmission(memory)
+          memory && pressureBlocksAdmission(memory, this.options.warningRoom?.() === true)
             ? "pressure"
             : unavailable === null
               ? "unavailable"
@@ -691,12 +697,13 @@ export class LoadLine {
     const current = this.observation();
     if (!current) return null;
     const { value: observation, ageMs } = current;
-    if (pressureBlocksAdmission(observation.memory)) return null;
+    const warningRoom = this.options.warningRoom?.() === true;
+    if (pressureBlocksAdmission(observation.memory, warningRoom)) return null;
     return resourceCapacity({
       status: "fresh",
       observation,
       ageMs,
-      memoryUsedBytes: memoryUsedBytes(observation.memory),
+      memoryUsedBytes: admissionMemoryUsedBytes(observation.memory, warningRoom),
     });
   }
 
@@ -721,7 +728,11 @@ export class LoadLine {
     this.leaveForMoves();
     this.markFront();
     const remaining = this.capacity();
-    const outside = this.outsideUsed();
+    const warningRoom = warningRoomEligible(
+      this.observation()?.value.memory ?? { totalBytes: 0, freeBytes: 0 },
+      this.options.warningRoom?.() === true,
+    );
+    const outside = warningRoom ? undefined : this.outsideUsed();
     let running = 0;
     if (remaining) {
       const unused = new Map<string, number>();
@@ -755,9 +766,8 @@ export class LoadLine {
         remaining.memoryBytes += credited;
       }
     }
-    // With nothing running, the front run's memory ask is judged against installed
-    // memory less the same margin, not today's free reading (INF-2165 direction A).
-    // Pressure and a fresh reading still gate it through capacity().
+    // The lone-run exception uses installed memory at normal pressure; an opted-in
+    // warning must instead fit the measured room even when the line is empty.
     const installed = most ?? 0;
     const passing = this.front !== undefined && this.now() - this.front.since < PASSING_WINDOW_MS;
     let front: string | undefined;
@@ -768,7 +778,7 @@ export class LoadLine {
     const compared = (): LoadDemand | null =>
       remaining === null
         ? null
-        : running === 0
+        : running === 0 && !warningRoom
           ? { cpu: round(remaining.cpu), memoryBytes: installed }
           : { cpu: round(remaining.cpu), memoryBytes: Math.floor(remaining.memoryBytes) };
     const next = this.held.map((held): Held => {
@@ -785,7 +795,7 @@ export class LoadLine {
         (front !== undefined
           ? passing && measured
           : running === 0
-            ? held.demand.memoryBytes <= installed
+            ? held.demand.memoryBytes <= (warningRoom ? remaining.memoryBytes : installed)
             : measured);
       const entry = {
         taskId: held.taskId,
@@ -816,7 +826,7 @@ export class LoadLine {
       entries.push({
         ...entry,
         event: "admit",
-        basis: !fits ? "override" : running === 0 ? "installed" : "capacity",
+        basis: !fits ? "override" : running === 0 && !warningRoom ? "installed" : "capacity",
         ...(fits && front !== undefined ? { passed: front } : {}),
       });
       if (remaining) {

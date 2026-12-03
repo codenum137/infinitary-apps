@@ -1,5 +1,5 @@
 ---
-source: 45d40eff87505e7d
+source: aa491a1c655e657b
 title: 设置
 description: 设置的每个分区里有什么，其中“通用”和“外观”在这里详细说明，其余分区附有链接。
 ---
@@ -10,8 +10,8 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
 
 你也可以让大副替你更改某项设置，例如“切换到浅色主题”或“打开环境音乐”。
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="设置已打开“通用”：左侧是从“通用”到“设备”的十二个分区，右侧是“登录时启动”“在程序坞中显示”、通知、“听写”、“你的面板”、“清除任务数据”和“重置 Infinitary”这几行。" width="1040" height="661" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="设置已打开“通用”：左侧是从“通用”到“设备”的十二个分区，右侧是“登录时启动”“在程序坞中显示”、通知、“听写”、“你的面板”、“清除任务数据”和“重置 Infinitary”这几行。" width="1040" height="661" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="设置打开在“通用”页面，内存警告开关处于关闭状态，旁边显示其他设置。" width="1600" height="800" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="设置打开在“通用”页面，内存警告开关处于关闭状态，旁边显示其他设置。" width="1600" height="800" />
 
 ## 各个分区 {#the-sections}
 
@@ -35,6 +35,8 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
 
 ## 通用 {#general}
 
+- **内存警告时启动工作**在第一助理所在的 Mac 上开启后，允许黄色压力下有足够可回收内存余量的新工作启动。
+  此设置默认关闭；红色压力仍会阻止新工作，修改设置不会停止运行中的工作。
 - “**登录时启动**”会在你登录电脑时打开 Infinitary。
 - 在 Mac 上，“**在程序坞中显示**”关闭时会隐藏程序坞图标，窗口仍会保留。
 - “**大副需要我时通知我**”会在窗口处于后台时，为决定和汇报发送一条安静的通知。

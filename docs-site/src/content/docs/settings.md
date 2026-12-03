@@ -9,8 +9,8 @@ The up and down arrows move between them, and Escape or **Back** leaves Settings
 
 You can also ask your first mate to change a setting for you, such as "switch to the light theme" or "turn on ambient music".
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Settings open on General: the twelve sections down the left, from General to Devices, and the Start at login, Show in dock, notification, Dictation, Your panels, Purge task data and Reset Infinitary rows." width="1040" height="661" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Settings open on General: the twelve sections down the left, from General to Devices, and the Start at login, Show in dock, notification, Dictation, Your panels, Purge task data and Reset Infinitary rows." width="1040" height="661" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Settings open on General with the memory warning switch off and other settings nearby." width="1600" height="800" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Settings open on General with the memory warning switch off and other settings nearby." width="1600" height="800" />
 
 ## The sections
 
@@ -34,6 +34,8 @@ See [Your other computers](/your-other-computers/).
 
 ## General
 
+- **Start work during memory warnings**, on the Mac where your first mate lives, lets new work start in yellow pressure when measured reclaimable memory leaves enough room.
+  It is off by default; red pressure still blocks new work, and running work continues when you change it.
 - **Start at login** opens Infinitary when you sign in to your computer.
 - **Show in dock**, on a Mac, hides the dock icon when it is off, while the window stays.
 - **Notify me when my first mate needs me** sends a quiet notification for decisions and reports while the window is in the background.

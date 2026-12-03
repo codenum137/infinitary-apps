@@ -94982,6 +94982,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} tasks purged.`;
     }
   }
+  function settingsGeneralWarningMemory() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء العمل أثناء تحذيرات الذاكرة`;
+      case "de":
+        return `Arbeit bei Speicherwarnungen starten`;
+      case "es":
+        return `Iniciar trabajo durante avisos de memoria`;
+      case "fr":
+        return `Démarrer des tâches pendant les alertes mémoire`;
+      case "ja":
+        return `メモリ警告中に作業を開始`;
+      case "ko":
+        return `메모리 경고 중 작업 시작`;
+      case "pt-BR":
+        return `Iniciar trabalho durante alertas de memória`;
+      case "zh-Hans":
+        return `内存警告时启动工作`;
+      case "zh-Hant":
+        return `記憶體警告時啟動工作`;
+      case "en-XA":
+        return `[Šţáŕţ ŵöŕķ ðûŕîñĝ ɱéɱöŕý ŵáŕñîñĝš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Start work during memory warnings‬`;
+    }
+    return `Start work during memory warnings`;
+  }
+  function settingsGeneralWarningMemoryDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند الضغط الأصفر، يستخدم الذاكرة القابلة للاسترداد المقاسة. يظل الضغط الأحمر مانعًا للعمل الجديد، ويستمر العمل الجاري.`;
+      case "de":
+        return `Bei gelbem Druck wird der gemessene freigebbare Speicher genutzt. Roter Druck blockiert weiterhin neue Arbeit; laufende Arbeit wird fortgesetzt.`;
+      case "es":
+        return `Con presión amarilla, usa la memoria recuperable medida. La presión roja sigue bloqueando el trabajo nuevo; el trabajo en curso continúa.`;
+      case "fr":
+        return `En pression jaune, utilise la mémoire récupérable mesurée. La pression rouge bloque toujours les nouvelles tâches ; les tâches en cours continuent.`;
+      case "ja":
+        return `黄色の圧力では測定された解放可能なメモリを使います。赤色では新しい作業を停止し、実行中の作業は続きます。`;
+      case "ko":
+        return `노란색 압력에서는 측정된 회수 가능한 메모리를 사용합니다. 빨간색에서는 새 작업을 막고 실행 중인 작업은 계속합니다.`;
+      case "pt-BR":
+        return `Na pressão amarela, usa a memória recuperável medida. A pressão vermelha ainda bloqueia novos trabalhos; os trabalhos em andamento continuam.`;
+      case "zh-Hans":
+        return `黄色压力时使用测得的可回收内存余量。红色压力仍会阻止新工作，已运行的工作不受影响。`;
+      case "zh-Hant":
+        return `黃色壓力時使用測得的可回收記憶體餘量。紅色壓力仍會阻止新工作，已執行的工作不受影響。`;
+      case "en-XA":
+        return `[Ûšé ɱéášûŕéð ŕéçļáîɱáƀļé ɱéɱöŕý ðûŕîñĝ ýéļļöŵ þŕéššûŕé. Ŕéð þŕéššûŕé šţîļļ ƀļöçķš ñéŵ ŵöŕķ; éẋîšţîñĝ ŵöŕķ ķééþš ŕûññîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use measured reclaimable memory during yellow pressure. Red pressure still blocks new work; existing work keeps running.‬`;
+    }
+    return `Use measured reclaimable memory during yellow pressure. Red pressure still blocks new work; existing work keeps running.`;
+  }
   function settingsGeneralYourPanels() {
     switch (currentLanguage()) {
       case "ar":
@@ -140143,6 +140197,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralStartAtLogin,
     settingsGeneralStartAtLoginDescription,
     settingsGeneralTasksPurged,
+    settingsGeneralWarningMemory,
+    settingsGeneralWarningMemoryDescription,
     settingsGeneralYourPanels,
     settingsGeneralYourPanelsOn,
     settingsGeneralYourPanelsSafeMode,
@@ -144589,6 +144645,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralStartAtLogin": [],
     "settingsGeneralStartAtLoginDescription": [],
     "settingsGeneralTasksPurged": ["count"],
+    "settingsGeneralWarningMemory": [],
+    "settingsGeneralWarningMemoryDescription": [],
     "settingsGeneralYourPanels": [],
     "settingsGeneralYourPanelsOn": [],
     "settingsGeneralYourPanelsSafeMode": [],
@@ -152933,6 +152991,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     "cost-limit": true,
     "summary-point": true,
     notifications: true,
+    "warning-memory-admission": [
+      "ruling",
+      "Only the captain changes this computer's memory admission protection"
+    ],
     runbook: true,
     "runbook-copy": true,
     "personal-resources": true,

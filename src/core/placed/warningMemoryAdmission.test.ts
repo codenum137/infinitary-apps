@@ -1,0 +1,204 @@
+import { join } from "node:path";
+import { RESOURCE_MAX_AGE_MS, type ResourceObservation } from "@shared/resources";
+import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import {
+  evaluatePlacement,
+  type PlacementCandidate,
+  resolvePlacementRequirements,
+} from "../routing/placementEngine";
+import { LoadLine } from "./loadLine";
+import { admissionMemoryUsedBytes, memoryUsedBytes } from "./memoryUsed";
+import { processesFromPs } from "./processResources";
+
+// The Mac memory values are recorded; the pressure state exercises the approved warning scenario.
+const memory = {
+  totalBytes: 25_769_803_776,
+  freeBytes: 12_451 * 16_384,
+  speculativeBytes: 3_279 * 16_384,
+  inactiveBytes: 553_947 * 16_384,
+  purgeableBytes: 23_061 * 16_384,
+  fileBackedBytes: 353_399 * 16_384,
+  memoryPressure: "warning" as const,
+};
+const observation: Extract<ResourceObservation, { status: "sampled" }> = {
+  epoch: "4f0c2a8e-6b1d-4c3e-9a57-2d8f1e0b7c64",
+  sequence: 1,
+  status: "sampled",
+  sampleMs: 2000,
+  cpu: { logicalCpus: 10, idleFraction: 0.77 },
+  memory,
+};
+const candidate: PlacementCandidate = {
+  computerId: null,
+  inReach: true,
+  workEnabled: true,
+  system: "macos",
+  chip: "arm64",
+  tools: { git: "available" },
+  projectAccess: "available",
+  physicalComputerId: "a".repeat(64),
+  resources: { status: "fresh", ageMs: 50, observation, memoryUsedBytes: 25_769_803_776 },
+  model: {
+    result: {
+      choice: { provider: "anthropic-claude", id: "claude-opus-5-5" },
+      bucket: "high",
+      rule: "R1a",
+    },
+    reasons: [],
+    preferenceRank: 0,
+    requiresReasoningWait: false,
+  },
+};
+
+describe("The approved warning-only admission setting", () => {
+  it("keeps the ordinary usage reading and counts only reclaimable memory for admission", () => {
+    expect(memoryUsedBytes(memory)).toBe(25_769_803_776);
+    expect(admissionMemoryUsedBytes(memory, false)).toBe(25_769_803_776);
+    expect(admissionMemoryUsedBytes(memory, true)).toBe(19_397_885_952);
+    expect(admissionMemoryUsedBytes({ ...memory, memoryPressure: "critical" }, true)).toBe(
+      25_769_803_776,
+    );
+  });
+
+  it("lets Automatic choose this Mac only when the warning setting is enabled and room fits", () => {
+    const requirements = resolvePlacementRequirements({
+      home: { system: "macos", chip: "arm64" },
+      workingCopy: true,
+    });
+    const evaluate = (warningRoom: boolean) =>
+      evaluatePlacement({ requirements, candidates: [candidate], reservations: [], warningRoom });
+    expect(evaluate(false).status).not.toBe("chosen");
+    expect(evaluate(true).status).toBe("chosen");
+    const red = {
+      ...candidate,
+      resources: {
+        status: "fresh" as const,
+        ageMs: 50,
+        observation: { ...observation, memory: { ...memory, memoryPressure: "critical" as const } },
+        memoryUsedBytes: memory.totalBytes,
+      },
+    };
+    expect(
+      evaluatePlacement({ requirements, candidates: [red], reservations: [], warningRoom: true })
+        .status,
+    ).not.toBe("chosen");
+  });
+
+  it("still requires fresh readings and subtracts existing reservations", () => {
+    const requirements = resolvePlacementRequirements({
+      home: { system: "macos", chip: "arm64" },
+      workingCopy: true,
+    });
+    const stale: PlacementCandidate = {
+      ...candidate,
+      resources: {
+        status: "fresh",
+        observation,
+        memoryUsedBytes: memory.totalBytes,
+        ageMs: RESOURCE_MAX_AGE_MS + 1,
+      },
+    };
+    expect(
+      evaluatePlacement({ requirements, candidates: [stale], reservations: [], warningRoom: true })
+        .status,
+    ).not.toBe("chosen");
+    expect(
+      evaluatePlacement({
+        requirements,
+        candidates: [candidate],
+        reservations: [
+          {
+            orderId: "waiting-work",
+            physicalComputerId: "a".repeat(64),
+            demand: { cpu: 1, memoryBytes: 4 * 1024 ** 3 },
+          },
+        ],
+        warningRoom: true,
+      }).status,
+    ).not.toBe("chosen");
+  });
+
+  it("does not relax warning pressure on a different physical computer", () => {
+    const requirements = resolvePlacementRequirements({
+      home: { system: "macos", chip: "arm64" },
+      workingCopy: true,
+    });
+    const remote = { ...candidate, computerId: "remote", physicalComputerId: "b".repeat(64) };
+    const localUnavailable = { ...candidate, inReach: false };
+    const decision = evaluatePlacement({
+      requirements,
+      candidates: [localUnavailable, remote],
+      reservations: [],
+      warningRoom: true,
+    });
+    expect(decision.status).not.toBe("chosen");
+  });
+
+  it("admits a fitting first run under warning, without the lone-run exception for a run that exceeds measured room", async () => {
+    const rows = processesFromPs(
+      "  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026\n  119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026\n",
+    );
+    if (!rows) throw new Error("Recorded process rows could not be read");
+    let enabled = false;
+    const line = new LoadLine({
+      stateFile: join(scratchDir("warning-admission-"), "holds.json"),
+      processes: async () => rows,
+      groupExists: () => true,
+      warningRoom: () => enabled,
+    });
+    try {
+      line.observe(observation, rows);
+      const small = await line
+        .forTask("small")
+        .claim({ pid: 118, demand: { cpu: 1, memoryBytes: 1024 ** 3 } });
+      expect(small.state).toBe("waiting");
+      enabled = true;
+      line.reconsider();
+      expect(line.snapshot().runs.find((run) => run.taskId === "small")?.state).toBe("running");
+      enabled = false;
+      line.reconsider();
+      expect(line.snapshot().runs.find((run) => run.taskId === "small")?.state).toBe("running");
+    } finally {
+      line.dispose();
+    }
+    const largeLine = new LoadLine({
+      stateFile: join(scratchDir("warning-admission-large-"), "holds.json"),
+      processes: async () => rows,
+      groupExists: () => true,
+      warningRoom: () => true,
+    });
+    try {
+      largeLine.observe(observation, rows);
+      const large = await largeLine
+        .forTask("large")
+        .claim({ pid: 119, demand: { cpu: 1, memoryBytes: 4 * 1024 ** 3 } });
+      expect(large.state).toBe("waiting");
+      await expect(
+        largeLine
+          .forTask("too-large")
+          .claim({ pid: 118, demand: { cpu: 1, memoryBytes: memory.totalBytes } }),
+      ).rejects.toThrow();
+    } finally {
+      largeLine.dispose();
+    }
+    const redLine = new LoadLine({
+      stateFile: join(scratchDir("critical-admission-"), "holds.json"),
+      processes: async () => rows,
+      groupExists: () => true,
+      warningRoom: () => true,
+    });
+    try {
+      redLine.observe({ ...observation, memory: { ...memory, memoryPressure: "critical" } }, rows);
+      expect(
+        (
+          await redLine
+            .forTask("red")
+            .claim({ pid: 119, demand: { cpu: 1, memoryBytes: 1024 ** 3 } })
+        ).state,
+      ).toBe("waiting");
+    } finally {
+      redLine.dispose();
+    }
+  });
+});

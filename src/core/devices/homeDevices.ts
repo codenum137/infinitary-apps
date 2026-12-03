@@ -183,6 +183,7 @@ export async function startHomeDevices(options: {
   protectedIds: DeviceSignInsOptions["protectedIds"];
   /** The board's presentation refresh, set up with the crew. */
   scheduleWorkPresentation: () => void;
+  warningRoom?: () => boolean;
   /** This run's build when `pnpm dev`'s starter started it (`starterBuild`); absent otherwise. */
   homeBuild?: BuildIdentity;
 }): Promise<HomeDevices> {
@@ -198,6 +199,7 @@ export async function startHomeDevices(options: {
   const loadLine = new LoadLine({
     stateFile: join(paths.userData, "load", "holds.json"),
     overridden: loadOverridden,
+    warningRoom: options.warningRoom,
     moving: (taskId) => tasks.movingOffComputer(RUNS_ON_THIS_MAC).includes(taskId),
     changed: () => tasks.invalidatePresentation(),
   });

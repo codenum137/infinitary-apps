@@ -335,6 +335,20 @@ export const settingsChannels = {
     request: z.tuple([]),
     response: usageConnectionViewSchema,
   },
+  "inf:settings:warning-memory:get": {
+    effect: "read",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([]),
+    response: z.boolean(),
+  },
+  "inf:settings:warning-memory:set": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([z.boolean()]),
+    response: z.boolean(),
+  },
   // A view of this Mac follows the switch for its own notifications (docs/view.md).
   "inf:settings:notifications:get": {
     effect: "read",

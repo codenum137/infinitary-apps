@@ -92,6 +92,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "keep-home": { unreadable: "names" },
   panel: { unreadable: "layout" },
   "voice-model": { unreadable: "home" },
+  "warning-memory-admission": { unreadable: "home" },
   "account-sign-in": { unreadable: "act" },
   "custom-connection": { unreadable: "act" },
   "decision-key": { unreadable: "act" },
