@@ -52,6 +52,7 @@ const heldSchema = z.object({
    */
   joined: z.number().int().nonnegative().optional(),
   admitted: z.number().int().nonnegative().optional(),
+  warningAdmitted: z.boolean().optional(),
 });
 type Held = z.infer<typeof heldSchema>;
 
@@ -80,7 +81,7 @@ export type LoadJournalEntry = {
   taskId: string;
   hold?: string;
   demand?: LoadDemand;
-  /** What the line had left to give when it compared, or null without a fresh normal reading. */
+  /** What the line had left to give when it compared, or null without usable admission capacity. */
   capacity?: LoadDemand | null;
   /** installed: judged against installed memory with nothing running; override: a recorded override passed it. */
   basis?: "capacity" | "installed" | "override";
@@ -681,20 +682,11 @@ export class LoadLine {
   /**
    * Memory counted as used less every held group's measured resident memory, from a
    * fresh reading with a process table. Without the table a group's own memory cannot
-   * be told from memory outside it, so there is no figure. Mac readings without
-   * normal pressure use a different estimate and cannot anchor later normal readings.
+   * be told from memory outside it, so there is no figure.
    */
   private outsideUsed(): number | undefined {
     const current = this.observation();
-    if (
-      !current ||
-      !this.memoryMeasured ||
-      current.value.memory.memoryPressure === "warning" ||
-      current.value.memory.memoryPressure === "critical" ||
-      (current.value.memory.availableBytes === undefined &&
-        current.value.memory.memoryPressure !== "normal")
-    )
-      return undefined;
+    if (!current || !this.memoryMeasured) return undefined;
     const used = memoryUsedBytes(current.value.memory);
     if (used === undefined) return undefined;
     let resident = 0;
@@ -745,6 +737,10 @@ export class LoadLine {
       this.options.warningRoom?.() === true,
     );
     const outside = warningRoom ? undefined : this.outsideUsed();
+    const normalMemory = this.observation()?.value.memory.memoryPressure === "normal";
+    const warningRuns = new Set(
+      this.held.filter((held) => held.warningAdmitted).map((held) => held.id),
+    );
     let running = 0;
     if (remaining) {
       const unused = new Map<string, number>();
@@ -772,6 +768,7 @@ export class LoadLine {
       if (outside !== undefined) {
         let credited = 0;
         for (const [id, baseline] of [...this.baselines].reverse()) {
+          if (warningRuns.has(id) && !normalMemory) continue;
           const credit = Math.min(unused.get(id) ?? 0, Math.max(0, outside - baseline - credited));
           credited += credit;
         }
@@ -846,12 +843,21 @@ export class LoadLine {
         remaining.memoryBytes -= held.demand.memoryBytes;
       }
       running++;
-      return { ...held, state: "running", admitted: this.wallNow() };
+      return {
+        ...held,
+        state: "running",
+        admitted: this.wallNow(),
+        ...(warningRoom ? { warningAdmitted: true } : {}),
+      };
     });
     this.commit(next);
     if (outside !== undefined)
       for (const held of this.held)
-        if (held.state === "running" && !this.baselines.has(held.id))
+        if (
+          held.state === "running" &&
+          !this.baselines.has(held.id) &&
+          (!held.warningAdmitted || normalMemory)
+        )
           this.baselines.set(held.id, outside);
     this.markFront();
     this.blocked = blocked;
