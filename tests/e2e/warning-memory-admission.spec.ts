@@ -3,7 +3,7 @@ import { THIS_DESKTOP } from "./desktop";
 import { launchApp } from "./launch";
 import { settingRow } from "./settings";
 import { MAC_ONLY_TAG } from "./tags";
-import { pressKey } from "./windowKeys";
+import { pressWindowKey } from "./windowKeys";
 
 test("the captain can enable warning admission by keyboard and keep it across a restart", {
   tag: MAC_ONLY_TAG,
@@ -13,7 +13,7 @@ test("the captain can enable warning admission by keyboard and keep it across a 
   const { userDataDir, homeDir } = launched;
   try {
     const { page } = launched;
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await pressWindowKey(launched.app, ",", ["meta"]);
     const control = settingRow(page, "warning-memory-admission").getByRole("switch");
     await expect(control).not.toBeChecked();
     for (
@@ -26,16 +26,26 @@ test("the captain can enable warning admission by keyboard and keep it across a 
     await expect(control).toBeFocused();
     await page.keyboard.press("Space");
     await expect(control).toBeChecked();
+    await expect(control).toBeFocused();
   } finally {
     await launched.close();
   }
   const restarted = await launchApp({ userDataDir, homeDir });
   try {
-    await restarted.page.getByRole("button", { name: "Settings", exact: true }).click();
+    await pressWindowKey(restarted.app, ",", ["meta"]);
     const control = settingRow(restarted.page, "warning-memory-admission").getByRole("switch");
     await expect(control).toBeChecked();
-    await pressKey(control, "Space");
+    for (
+      let step = 0;
+      step < 40 && !(await control.evaluate((element) => element === document.activeElement));
+      step++
+    ) {
+      await restarted.page.keyboard.press("Tab");
+    }
+    await expect(control).toBeFocused();
+    await restarted.page.keyboard.press("Space");
     await expect(control).not.toBeChecked();
+    await expect(control).toBeFocused();
   } finally {
     await restarted.close();
   }

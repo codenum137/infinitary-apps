@@ -102,7 +102,9 @@ function WarningMemoryRow() {
       control={
         <Switch
           checked={save.value ?? false}
-          disabled={save.value === null || save.saving}
+          disabled={save.value === null}
+          off={save.saving}
+          note={save.saving ? m.settingsSecretsWaitForSaving() : undefined}
           onChange={(enabled) => {
             void save.save(async () => {
               try {
