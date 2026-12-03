@@ -259,7 +259,8 @@ A reading with no figure is refused, as a missing Linux estimate is.
 Linux is a reading that carries its available-memory estimate: the figure counts installed memory minus that estimate as used.
 A Mac is a reading that carries purgeable or file-backed bytes.
 At normal pressure the figure counts free, speculative and inactive memory as free, and also free, purgeable and file-backed bytes, and keeps the larger free part, capped at installed memory.
-At warning or critical pressure nothing counts as free, so the figure reads all installed memory as used and the Mac has no memory room.
+At warning or critical pressure the displayed figure counts nothing as free.
+With the local Mac's warning-admission setting on, the local candidate instead uses free, purgeable and file-backed bytes for admission at warning pressure, keeping the same margin and reservations; other candidates and critical pressure keep the original protection.
 A waiting task still says it is short of spare memory.
 A Mac reading without pressure, or without inactive and speculative bytes, counts free, purgeable and file-backed bytes as free, as a reading from an older computer or a failed read does.
 Anything else has no figure.

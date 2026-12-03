@@ -723,14 +723,6 @@ export class SettingsStore {
     this.set("tag-auto-since", at);
   }
 
-  getWarningMemoryAdmission(): boolean {
-    return this.get("warning-memory-admission") === true;
-  }
-
-  setWarningMemoryAdmission(enabled: boolean): void {
-    this.set("warning-memory-admission", enabled);
-  }
-
   /** Notifications when the window is not front (P2): default on. */
   getNotificationsEnabled(): boolean {
     return this.get("notifications") !== false;

@@ -119,6 +119,24 @@ describe("The approved warning-only admission setting", () => {
     ).not.toBe("chosen");
   });
 
+  it("keeps a paired user on the same Mac under the original warning protection", () => {
+    const requirements = resolvePlacementRequirements({
+      home: { system: "macos", chip: "arm64" },
+      workingCopy: true,
+    });
+    const paired = { ...candidate, computerId: "paired" };
+    const decision = evaluatePlacement({
+      requirements,
+      candidates: [candidate, paired],
+      reservations: [],
+      warningRoom: true,
+    });
+    expect(decision.chosen?.computerId).toBeNull();
+    expect(
+      decision.candidates.find((row) => row.computerId === "paired")?.remaining?.memoryBytes,
+    ).toBe(0);
+  });
+
   it("does not relax warning pressure on a different physical computer", () => {
     const requirements = resolvePlacementRequirements({
       home: { system: "macos", chip: "arm64" },

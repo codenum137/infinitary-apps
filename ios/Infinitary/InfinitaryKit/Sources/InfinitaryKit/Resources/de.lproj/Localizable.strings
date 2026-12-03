@@ -4024,7 +4024,9 @@
 "settingsGeneralStartAtLogin" = "Bei Anmeldung starten";
 "settingsGeneralStartAtLoginDescription" = "Infinitary öffnen, wenn du dich anmeldest.";
 "settingsGeneralWarningMemory" = "Arbeit bei Speicherwarnungen starten";
-"settingsGeneralWarningMemoryDescription" = "Bei gelbem Druck wird der gemessene freigebbare Speicher genutzt. Roter Druck blockiert weiterhin neue Arbeit; laufende Arbeit wird fortgesetzt.";
+"settingsGeneralWarningMemoryDescription" = "Bei gelbem Druck wird der gemessene freigebbare Speicher genutzt. Roter Druck blockiert standardmäßig neue Arbeit; laufende Arbeit wird fortgesetzt.";
+"settingsGeneralWarningMemoryDisabled" = "Arbeit bei Speicherwarnung aus";
+"settingsGeneralWarningMemoryEnabled" = "Arbeit bei Speicherwarnung an";
 "settingsGeneralYourPanels" = "Deine Panels";
 "settingsGeneralYourPanelsOn" = "Die Panels, die dein erster Offizier für dich gebaut hat, und die, die du hinzugefügt hast. Aus blendet sie alle aus, bis du sie wieder einschaltest.";
 "settingsGeneralYourPanelsSafeMode" = "Ausgeschaltet, weil die App zweimal direkt nach dem Start geschlossen wurde. Schalte sie wieder ein, wenn du so weit bist.";

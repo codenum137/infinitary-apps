@@ -744,7 +744,9 @@
     "other": "已清除 {count} 个任务。"
   },
   "settingsGeneralWarningMemory": "内存警告时启动工作",
-  "settingsGeneralWarningMemoryDescription": "黄色压力时使用测得的可回收内存余量。红色压力仍会阻止新工作，已运行的工作不受影响。",
+  "settingsGeneralWarningMemoryDescription": "黄色压力时使用测得的可回收内存余量。默认情况下红色压力仍会阻止新工作，已运行的工作不受影响。",
+  "settingsGeneralWarningMemoryDisabled": "已关闭内存警告时准入",
+  "settingsGeneralWarningMemoryEnabled": "已开启内存警告时准入",
   "settingsGeneralYourPanels": "你的面板",
   "settingsGeneralYourPanelsOn": "你的大副为你制作的面板，以及你添加的面板。关闭后会把它们全部撤下，直到你重新打开。",
   "settingsGeneralYourPanelsSafeMode": "应用两次在启动后不久就关闭，因此已将它们关闭。准备好后再重新打开。",

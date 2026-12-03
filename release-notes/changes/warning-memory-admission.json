@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "crewmates",
       "title": "Choose whether work can start during a memory warning",
-      "body": "On your Mac, Settings → General can let new work start during yellow memory pressure when measured reclaimable memory leaves enough room. The original protection remains the default, red pressure still blocks new work, and changing the setting does not stop work already running.",
+      "body": "On your Mac, Settings → General can let new work start during yellow memory pressure when measured reclaimable memory leaves enough room. The original protection remains the default, red pressure still blocks new work by default, and changing the setting does not stop work already running.",
       "picture": {
         "dark": "warning-memory-admission-dark.webp",
         "light": "warning-memory-admission-light.webp",

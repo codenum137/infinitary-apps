@@ -1,5 +1,5 @@
 ---
-source: aa491a1c655e657b
+source: 0671f22ad5c814da
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -36,7 +36,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 ## Général {#general}
 
 - **Démarrer des tâches pendant les alertes mémoire**, sur le Mac où vit votre second, permet de démarrer des tâches en pression jaune si la mémoire récupérable mesurée suffit.
-  Cette option est désactivée par défaut ; la pression rouge bloque toujours les nouvelles tâches et ce réglage ne stoppe pas les tâches en cours.
+  Cette option est désactivée par défaut ; la pression rouge bloque par défaut les nouvelles tâches et ce réglage ne stoppe pas les tâches en cours.
 - **Ouvrir à la connexion** ouvre Infinitary quand vous vous connectez à votre ordinateur.
 - **Afficher dans le Dock**, sur un Mac, masque l’icône du Dock quand il est désactivé, tandis que la fenêtre reste.
 - **M’avertir quand mon second a besoin de moi** envoie une notification discrète pour les décisions et les rapports pendant que la fenêtre est à l’arrière-plan.

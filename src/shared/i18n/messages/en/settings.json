@@ -760,7 +760,9 @@
     "other": "{count} tasks purged."
   },
   "settingsGeneralWarningMemory": "Start work during memory warnings",
-  "settingsGeneralWarningMemoryDescription": "Use measured reclaimable memory during yellow pressure. Red pressure still blocks new work; existing work keeps running.",
+  "settingsGeneralWarningMemoryDescription": "Use measured reclaimable memory during yellow pressure. Red pressure still blocks new work by default; existing work keeps running.",
+  "settingsGeneralWarningMemoryDisabled": "Memory warning admission off",
+  "settingsGeneralWarningMemoryEnabled": "Memory warning admission on",
   "settingsGeneralYourPanels": "Your panels",
   "settingsGeneralYourPanelsOn": "The panels your first mate built for you and the ones you added. Off takes them all down until you turn them back on.",
   "settingsGeneralYourPanelsSafeMode": "Turned off after the app closed twice just after starting. Turn them back on when you are ready.",

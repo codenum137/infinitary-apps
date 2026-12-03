@@ -1,5 +1,5 @@
 ---
-source: aa491a1c655e657b
+source: 0671f22ad5c814da
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
 ---
@@ -36,7 +36,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 ## Allgemein {#general}
 
 - **Arbeit bei Speicherwarnungen starten** lässt auf dem Mac deines ersten Offiziers bei gelbem Druck neue Arbeit beginnen, wenn genug gemessener freigebbarer Speicher vorhanden ist.
-  Die Option ist standardmäßig aus; roter Druck blockiert weiterhin neue Arbeit, und laufende Arbeit wird beim Ändern nicht beendet.
+  Die Option ist standardmäßig aus; roter Druck blockiert standardmäßig neue Arbeit, und laufende Arbeit wird beim Ändern nicht beendet.
 - **Bei Anmeldung starten** öffnet Infinitary, wenn du dich an deinem Computer anmeldest.
 - **Im Dock anzeigen** blendet auf einem Mac das Dock-Symbol aus, wenn es aus ist, während das Fenster bleibt.
 - **Benachrichtigen, wenn mein erster Offizier mich braucht** sendet eine leise Benachrichtigung bei Entscheidungen und Berichten, solange das Fenster im Hintergrund ist.

@@ -23,6 +23,7 @@ export function plainSettingsChannels(
     | "availableModels"
     | "slots"
     | "loadLine"
+    | "warningMemory"
   > &
     Partial<Pick<CoreServices, "placed">>,
 ) {
@@ -32,11 +33,11 @@ export function plainSettingsChannels(
       services.runbooks.copy(id, copyId, name),
     "inf:settings:runbooks:set": (id: string, enabled: boolean) =>
       services.runbooks.set(id, enabled),
-    "inf:settings:warning-memory:get": () => services.settings.getWarningMemoryAdmission(),
+    "inf:settings:warning-memory:get": () => services.warningMemory.get(),
     "inf:settings:warning-memory:set": (enabled: boolean) => {
-      services.settings.setWarningMemoryAdmission(enabled);
+      const saved = services.warningMemory.set(enabled);
       services.loadLine.reconsider();
-      return services.settings.getWarningMemoryAdmission();
+      return saved;
     },
     "inf:settings:personal-resources:get": () => services.settings.getPersonalResourcesEnabled(),
     "inf:settings:personal-resources:set": (enabled: boolean) => {

@@ -776,7 +776,9 @@
     "other": "{count} tarefas excluídas."
   },
   "settingsGeneralWarningMemory": "Iniciar trabalho durante alertas de memória",
-  "settingsGeneralWarningMemoryDescription": "Na pressão amarela, usa a memória recuperável medida. A pressão vermelha ainda bloqueia novos trabalhos; os trabalhos em andamento continuam.",
+  "settingsGeneralWarningMemoryDescription": "Na pressão amarela, usa a memória recuperável medida. Por padrão, a pressão vermelha bloqueia novos trabalhos; os trabalhos em andamento continuam.",
+  "settingsGeneralWarningMemoryDisabled": "Admissão durante alertas de memória desativada",
+  "settingsGeneralWarningMemoryEnabled": "Admissão durante alertas de memória ativada",
   "settingsGeneralYourPanels": "Seus painéis",
   "settingsGeneralYourPanelsOn": "Os painéis que seu imediato criou para você e os que você adicionou. Desligado, todos saem até você ligá-los de novo.",
   "settingsGeneralYourPanelsSafeMode": "Desligados porque o app fechou duas vezes logo depois de abrir. Ligue-os de novo quando quiser.",

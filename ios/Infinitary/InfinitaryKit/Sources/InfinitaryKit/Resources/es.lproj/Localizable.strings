@@ -4024,7 +4024,9 @@
 "settingsGeneralStartAtLogin" = "Abrir al iniciar sesión";
 "settingsGeneralStartAtLoginDescription" = "Abre Infinitary cuando inicias sesión.";
 "settingsGeneralWarningMemory" = "Iniciar trabajo durante avisos de memoria";
-"settingsGeneralWarningMemoryDescription" = "Con presión amarilla, usa la memoria recuperable medida. La presión roja sigue bloqueando el trabajo nuevo; el trabajo en curso continúa.";
+"settingsGeneralWarningMemoryDescription" = "Con presión amarilla, usa la memoria recuperable medida. Por defecto, la presión roja bloquea el trabajo nuevo; el trabajo en curso continúa.";
+"settingsGeneralWarningMemoryDisabled" = "Admisión con aviso de memoria desactivada";
+"settingsGeneralWarningMemoryEnabled" = "Admisión con aviso de memoria activada";
 "settingsGeneralYourPanels" = "Tus paneles";
 "settingsGeneralYourPanelsOn" = "Los paneles que tu primer oficial creó para ti y los que agregaste. Desactivado los quita todos hasta que vuelvas a activarlos.";
 "settingsGeneralYourPanelsSafeMode" = "Se desactivaron porque la app se cerró dos veces justo después de iniciarse. Vuelve a activarlos cuando quieras.";

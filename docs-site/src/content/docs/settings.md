@@ -35,7 +35,7 @@ See [Your other computers](/your-other-computers/).
 ## General
 
 - **Start work during memory warnings**, on the Mac where your first mate lives, lets new work start in yellow pressure when measured reclaimable memory leaves enough room.
-  It is off by default; red pressure still blocks new work, and running work continues when you change it.
+  It is off by default; red pressure still blocks by default new work, and running work continues when you change it.
 - **Start at login** opens Infinitary when you sign in to your computer.
 - **Show in dock**, on a Mac, hides the dock icon when it is off, while the window stays.
 - **Notify me when my first mate needs me** sends a quiet notification for decisions and reports while the window is in the background.

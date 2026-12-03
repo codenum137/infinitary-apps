@@ -14,6 +14,9 @@ export const warningMemoryLines = {
     line: inLanguage("en", () => m.settingsGeneralWarningMemoryDescription()),
     toRequest: (value) => [value.enabled],
     readValue: enabledValue,
-    done: () => m.settingsGeneralWarningMemory(),
+    done: (value) =>
+      value.enabled
+        ? m.settingsGeneralWarningMemoryEnabled()
+        : m.settingsGeneralWarningMemoryDisabled(),
   },
 } satisfies Record<string, ActionLine>;

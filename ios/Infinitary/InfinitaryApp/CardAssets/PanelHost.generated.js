@@ -95225,29 +95225,83 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralWarningMemoryDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `عند الضغط الأصفر، يستخدم الذاكرة القابلة للاسترداد المقاسة. يظل الضغط الأحمر مانعًا للعمل الجديد، ويستمر العمل الجاري.`;
+        return `عند الضغط الأصفر، يستخدم الذاكرة القابلة للاسترداد المقاسة. يمنع الضغط الأحمر العمل الجديد افتراضيًا، ويستمر العمل الجاري.`;
       case "de":
-        return `Bei gelbem Druck wird der gemessene freigebbare Speicher genutzt. Roter Druck blockiert weiterhin neue Arbeit; laufende Arbeit wird fortgesetzt.`;
+        return `Bei gelbem Druck wird der gemessene freigebbare Speicher genutzt. Roter Druck blockiert standardmäßig neue Arbeit; laufende Arbeit wird fortgesetzt.`;
       case "es":
-        return `Con presión amarilla, usa la memoria recuperable medida. La presión roja sigue bloqueando el trabajo nuevo; el trabajo en curso continúa.`;
+        return `Con presión amarilla, usa la memoria recuperable medida. Por defecto, la presión roja bloquea el trabajo nuevo; el trabajo en curso continúa.`;
       case "fr":
-        return `En pression jaune, utilise la mémoire récupérable mesurée. La pression rouge bloque toujours les nouvelles tâches ; les tâches en cours continuent.`;
+        return `En pression jaune, utilise la mémoire récupérable mesurée. Par défaut, la pression rouge bloque les nouvelles tâches ; les tâches en cours continuent.`;
       case "ja":
-        return `黄色の圧力では測定された解放可能なメモリを使います。赤色では新しい作業を停止し、実行中の作業は続きます。`;
+        return `黄色の圧力では測定された解放可能なメモリを使います。赤色では既定で新しい作業を停止し、実行中の作業は続きます。`;
       case "ko":
-        return `노란색 압력에서는 측정된 회수 가능한 메모리를 사용합니다. 빨간색에서는 새 작업을 막고 실행 중인 작업은 계속합니다.`;
+        return `노란색 압력에서는 측정된 회수 가능한 메모리를 사용합니다. 빨간색에서는 기본적으로 새 작업을 막고 실행 중인 작업은 계속합니다.`;
       case "pt-BR":
-        return `Na pressão amarela, usa a memória recuperável medida. A pressão vermelha ainda bloqueia novos trabalhos; os trabalhos em andamento continuam.`;
+        return `Na pressão amarela, usa a memória recuperável medida. Por padrão, a pressão vermelha bloqueia novos trabalhos; os trabalhos em andamento continuam.`;
       case "zh-Hans":
-        return `黄色压力时使用测得的可回收内存余量。红色压力仍会阻止新工作，已运行的工作不受影响。`;
+        return `黄色压力时使用测得的可回收内存余量。默认情况下红色压力仍会阻止新工作，已运行的工作不受影响。`;
       case "zh-Hant":
-        return `黃色壓力時使用測得的可回收記憶體餘量。紅色壓力仍會阻止新工作，已執行的工作不受影響。`;
+        return `黃色壓力時使用測得的可回收記憶體餘量。預設情況下紅色壓力仍會阻止新工作，已執行的工作不受影響。`;
       case "en-XA":
-        return `[Ûšé ɱéášûŕéð ŕéçļáîɱáƀļé ɱéɱöŕý ðûŕîñĝ ýéļļöŵ þŕéššûŕé. Ŕéð þŕéššûŕé šţîļļ ƀļöçķš ñéŵ ŵöŕķ; éẋîšţîñĝ ŵöŕķ ķééþš ŕûññîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ûšé ɱéášûŕéð ŕéçļáîɱáƀļé ɱéɱöŕý ðûŕîñĝ ýéļļöŵ þŕéššûŕé. Ŕéð þŕéššûŕé šţîļļ ƀļöçķš ñéŵ ŵöŕķ ƀý ðéƒáûļţ; éẋîšţîñĝ ŵöŕķ ķééþš ŕûññîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Use measured reclaimable memory during yellow pressure. Red pressure still blocks new work; existing work keeps running.‬`;
+        return `‮Use measured reclaimable memory during yellow pressure. Red pressure still blocks new work by default; existing work keeps running.‬`;
     }
-    return `Use measured reclaimable memory during yellow pressure. Red pressure still blocks new work; existing work keeps running.`;
+    return `Use measured reclaimable memory during yellow pressure. Red pressure still blocks new work by default; existing work keeps running.`;
+  }
+  function settingsGeneralWarningMemoryDisabled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم إيقاف السماح بالعمل عند تحذير الذاكرة`;
+      case "de":
+        return `Arbeit bei Speicherwarnung aus`;
+      case "es":
+        return `Admisión con aviso de memoria desactivada`;
+      case "fr":
+        return `Admission pendant les alertes mémoire désactivée`;
+      case "ja":
+        return `メモリ警告中の作業開始をオフ`;
+      case "ko":
+        return `메모리 경고 중 작업 시작 꺼짐`;
+      case "pt-BR":
+        return `Admissão durante alertas de memória desativada`;
+      case "zh-Hans":
+        return `已关闭内存警告时准入`;
+      case "zh-Hant":
+        return `已關閉記憶體警告時准入`;
+      case "en-XA":
+        return `[Ṁéɱöŕý ŵáŕñîñĝ áðɱîššîöñ öƒƒ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Memory warning admission off‬`;
+    }
+    return `Memory warning admission off`;
+  }
+  function settingsGeneralWarningMemoryEnabled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم تشغيل السماح بالعمل عند تحذير الذاكرة`;
+      case "de":
+        return `Arbeit bei Speicherwarnung an`;
+      case "es":
+        return `Admisión con aviso de memoria activada`;
+      case "fr":
+        return `Admission pendant les alertes mémoire activée`;
+      case "ja":
+        return `メモリ警告中の作業開始をオン`;
+      case "ko":
+        return `메모리 경고 중 작업 시작 켜짐`;
+      case "pt-BR":
+        return `Admissão durante alertas de memória ativada`;
+      case "zh-Hans":
+        return `已开启内存警告时准入`;
+      case "zh-Hant":
+        return `已開啟記憶體警告時准入`;
+      case "en-XA":
+        return `[Ṁéɱöŕý ŵáŕñîñĝ áðɱîššîöñ öñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Memory warning admission on‬`;
+    }
+    return `Memory warning admission on`;
   }
   function settingsGeneralYourPanels() {
     switch (currentLanguage()) {
@@ -140412,6 +140466,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralTasksPurged,
     settingsGeneralWarningMemory,
     settingsGeneralWarningMemoryDescription,
+    settingsGeneralWarningMemoryDisabled,
+    settingsGeneralWarningMemoryEnabled,
     settingsGeneralYourPanels,
     settingsGeneralYourPanelsOn,
     settingsGeneralYourPanelsSafeMode,
@@ -144860,6 +144916,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralTasksPurged": ["count"],
     "settingsGeneralWarningMemory": [],
     "settingsGeneralWarningMemoryDescription": [],
+    "settingsGeneralWarningMemoryDisabled": [],
+    "settingsGeneralWarningMemoryEnabled": [],
     "settingsGeneralYourPanels": [],
     "settingsGeneralYourPanelsOn": [],
     "settingsGeneralYourPanelsSafeMode": [],

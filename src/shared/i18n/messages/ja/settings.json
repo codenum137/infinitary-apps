@@ -744,7 +744,9 @@
     "other": "{count}件のタスクを消去しました。"
   },
   "settingsGeneralWarningMemory": "メモリ警告中に作業を開始",
-  "settingsGeneralWarningMemoryDescription": "黄色の圧力では測定された解放可能なメモリを使います。赤色では新しい作業を停止し、実行中の作業は続きます。",
+  "settingsGeneralWarningMemoryDescription": "黄色の圧力では測定された解放可能なメモリを使います。赤色では既定で新しい作業を停止し、実行中の作業は続きます。",
+  "settingsGeneralWarningMemoryDisabled": "メモリ警告中の作業開始をオフ",
+  "settingsGeneralWarningMemoryEnabled": "メモリ警告中の作業開始をオン",
   "settingsGeneralYourPanels": "あなたのパネル",
   "settingsGeneralYourPanelsOn": "一等航海士があなたのために作ったパネルと、あなたが追加したパネルです。オフにすると、オンに戻すまですべて取り下げられます。",
   "settingsGeneralYourPanelsSafeMode": "起動直後にアプリが2回閉じたため、オフにしました。準備ができたらオンに戻してください。",

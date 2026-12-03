@@ -70,6 +70,7 @@ import type { LoadLine } from "./placed/loadLine";
 import type { HomeBrowsers } from "./placed/placedBrowsers";
 import type { PlacedWork } from "./placed/placedWork";
 import type { ShellGroups } from "./placed/shellGroups";
+import type { WarningMemorySetting } from "./placed/warningMemorySetting";
 import type { WorkDevices } from "./placed/workDevices";
 import type { MediatedFetch } from "./plugins/mediatedFetch";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
@@ -344,6 +345,7 @@ export type CoreServices = {
   computerResources: ComputerResources;
   computerResourceFeed: ComputerResourceFeed;
   loadLine: LoadLine;
+  warningMemory: WarningMemorySetting;
   computerLoads: ComputerLoads;
   automaticPlacement: AutomaticPlacement;
   /**

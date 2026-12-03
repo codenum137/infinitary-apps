@@ -1,20 +1,27 @@
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { listRecord } from "../homeMove/record";
+import { WarningMemorySetting } from "../placed/warningMemorySetting";
 import { openDatabase } from "./db";
-import { SettingsStore } from "./settingsStore";
 
-it("keeps the approved warning setting across restart and falls back to original protection for invalid records", () => {
-  const dir = scratchDir("warning-memory-setting-");
-  let db = openDatabase(dir);
-  expect(new SettingsStore(db).getWarningMemoryAdmission()).toBe(false);
-  new SettingsStore(db).setWarningMemoryAdmission(true);
-  db.close();
-  db = openDatabase(dir);
-  expect(new SettingsStore(db).getWarningMemoryAdmission()).toBe(true);
-  db.prepare("UPDATE settings SET value = ? WHERE key = ?").run(
-    '"invalid"',
-    "warning-memory-admission",
+it("keeps the approved local warning setting across restart without carrying it to a new home", () => {
+  const source = scratchDir("warning-memory-source-");
+  const destination = scratchDir("warning-memory-destination-");
+  const path = join(source, "load", "warning-memory.json");
+  expect(new WarningMemorySetting(path).get()).toBe(false);
+  new WarningMemorySetting(path).set(true);
+  expect(new WarningMemorySetting(path).get()).toBe(true);
+  openDatabase(source).close();
+  for (const entry of listRecord(source, null)) {
+    const target = join(destination, entry.path);
+    mkdirSync(join(target, ".."), { recursive: true });
+    copyFileSync(entry.abs, target);
+  }
+  expect(new WarningMemorySetting(join(destination, "load", "warning-memory.json")).get()).toBe(
+    false,
   );
-  expect(new SettingsStore(db).getWarningMemoryAdmission()).toBe(false);
-  db.close();
+  writeFileSync(path, '"invalid"');
+  expect(new WarningMemorySetting(path).get()).toBe(false);
 });

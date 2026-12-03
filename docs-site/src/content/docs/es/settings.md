@@ -1,5 +1,5 @@
 ---
-source: aa491a1c655e657b
+source: 0671f22ad5c814da
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -36,7 +36,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 ## General {#general}
 
 - **Iniciar trabajo durante avisos de memoria**, en el Mac donde vive tu primer oficial, permite iniciar trabajo con presión amarilla si hay suficiente memoria recuperable medida.
-  Está desactivado por defecto; la presión roja sigue bloqueando el trabajo nuevo y cambiarlo no detiene el trabajo en curso.
+  Está desactivado por defecto; la presión roja bloquea por defecto el trabajo nuevo y cambiarlo no detiene el trabajo en curso.
 - **Abrir al iniciar sesión** abre Infinitary cuando inicias sesión en tu computadora.
 - **Mostrar en el Dock**, en una Mac, oculta el icono del Dock cuando está desactivado, mientras la ventana se queda.
 - **Avisarme cuando mi primer oficial me necesite** envía una notificación discreta para decisiones e informes mientras la ventana está en segundo plano.

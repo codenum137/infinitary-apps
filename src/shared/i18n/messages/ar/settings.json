@@ -824,7 +824,9 @@
     "other": "مُحيت {count} مهمة."
   },
   "settingsGeneralWarningMemory": "بدء العمل أثناء تحذيرات الذاكرة",
-  "settingsGeneralWarningMemoryDescription": "عند الضغط الأصفر، يستخدم الذاكرة القابلة للاسترداد المقاسة. يظل الضغط الأحمر مانعًا للعمل الجديد، ويستمر العمل الجاري.",
+  "settingsGeneralWarningMemoryDescription": "عند الضغط الأصفر، يستخدم الذاكرة القابلة للاسترداد المقاسة. يمنع الضغط الأحمر العمل الجديد افتراضيًا، ويستمر العمل الجاري.",
+  "settingsGeneralWarningMemoryDisabled": "تم إيقاف السماح بالعمل عند تحذير الذاكرة",
+  "settingsGeneralWarningMemoryEnabled": "تم تشغيل السماح بالعمل عند تحذير الذاكرة",
   "settingsGeneralYourPanels": "لوحاتك",
   "settingsGeneralYourPanelsOn": "اللوحات التي صنعها لك نائب القبطان والتي أضفتها بنفسك. الإيقاف يزيلها كلها حتى تعيد تشغيلها.",
   "settingsGeneralYourPanelsSafeMode": "أُوقفت بعد أن أُغلق التطبيق مرتين بُعيد بدئه. أعد تشغيلها عندما تكون مستعدًا.",

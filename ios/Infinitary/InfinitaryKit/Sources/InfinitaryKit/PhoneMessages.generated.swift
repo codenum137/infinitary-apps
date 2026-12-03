@@ -4199,6 +4199,8 @@ public enum PhoneMessages {
     public static func `settingsGeneralTasksPurged`(`count`: Int) -> String { PhoneWords.format("settingsGeneralTasksPurged", [`count`]) }
     public static func `settingsGeneralWarningMemory`() -> String { PhoneWords.format("settingsGeneralWarningMemory", []) }
     public static func `settingsGeneralWarningMemoryDescription`() -> String { PhoneWords.format("settingsGeneralWarningMemoryDescription", []) }
+    public static func `settingsGeneralWarningMemoryDisabled`() -> String { PhoneWords.format("settingsGeneralWarningMemoryDisabled", []) }
+    public static func `settingsGeneralWarningMemoryEnabled`() -> String { PhoneWords.format("settingsGeneralWarningMemoryEnabled", []) }
     public static func `settingsGeneralYourPanels`() -> String { PhoneWords.format("settingsGeneralYourPanels", []) }
     public static func `settingsGeneralYourPanelsOn`() -> String { PhoneWords.format("settingsGeneralYourPanelsOn", []) }
     public static func `settingsGeneralYourPanelsSafeMode`() -> String { PhoneWords.format("settingsGeneralYourPanelsSafeMode", []) }
@@ -9867,6 +9869,8 @@ extension PhoneWords {
         "settingsGeneralTasksPurged": ["count"],
         "settingsGeneralWarningMemory": [],
         "settingsGeneralWarningMemoryDescription": [],
+        "settingsGeneralWarningMemoryDisabled": [],
+        "settingsGeneralWarningMemoryEnabled": [],
         "settingsGeneralYourPanels": [],
         "settingsGeneralYourPanelsOn": [],
         "settingsGeneralYourPanelsSafeMode": [],

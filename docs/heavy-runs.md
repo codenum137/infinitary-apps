@@ -93,8 +93,9 @@ After the window nothing passes until the first in line starts, so it waits at m
 A passing run never starts through the no-admitted-run exception, which belongs to the first in line.
 The window lives in memory: a run first in line restored after a restart counts as past its window, so a restart never lengthens its wait.
 By default a macOS warning or critical pressure reading suspends new admissions, passing ones included; normal pressure and fresh capacity allow the same line to advance.
-The home Mac's optional warning-memory switch permits warning-pressure admissions that fit free, purgeable and file-backed memory less the existing margin and reservations; critical pressure still suspends them.
-The switch also applies to Automatic placement on the same physical Mac, takes effect on the next admission, and does not change the recorded memory reading or stop running work.
+The home Mac's optional warning-memory switch permits warning-pressure admissions that fit free, purgeable and file-backed memory less the existing margin and reservations; critical pressure still suspends them by default.
+The switch also applies to Automatic placement for the home candidate, not another user on the same Mac.
+It stays on this computer when the home moves, takes effect on the next admission, and does not change the recorded memory reading or stop running work.
 While warning room is in use, the line does not credit outside-group memory growth against a running declaration.
 The resource-pressure Activity and first-mate wake carry the [file change service footprint](fseventsd.md) separately from resident memory when the Mac reports it.
 Each memory warning is one thing with an ID: memory, the computer, and when the warning began on the home's clock (`memory-warning:<computer or home>:<began, ms>`).

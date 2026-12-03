@@ -1,5 +1,5 @@
 ---
-source: aa491a1c655e657b
+source: 0671f22ad5c814da
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---
@@ -36,7 +36,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 ## Geral {#general}
 
 - **Iniciar trabalho durante alertas de memória**, no Mac onde vive seu primeiro imediato, permite iniciar trabalhos na pressão amarela quando há memória recuperável medida suficiente.
-  A opção começa desligada; a pressão vermelha ainda bloqueia novos trabalhos e a mudança não interrompe os que já estão em andamento.
+  A opção começa desligada; a pressão vermelha bloqueia por padrão novos trabalhos e a mudança não interrompe os que já estão em andamento.
 - **Abrir ao fazer login** abre o Infinitary quando você faz login no seu computador.
 - **Mostrar no Dock**, no Mac, esconde o ícone do Dock quando está desligado, e a janela continua.
 - **Avisar quando meu imediato precisar de mim** manda um aviso discreto para decisões e relatórios enquanto a janela está em segundo plano.

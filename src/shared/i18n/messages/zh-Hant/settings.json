@@ -744,7 +744,9 @@
     "other": "已清除 {count} 項任務。"
   },
   "settingsGeneralWarningMemory": "記憶體警告時啟動工作",
-  "settingsGeneralWarningMemoryDescription": "黃色壓力時使用測得的可回收記憶體餘量。紅色壓力仍會阻止新工作，已執行的工作不受影響。",
+  "settingsGeneralWarningMemoryDescription": "黃色壓力時使用測得的可回收記憶體餘量。預設情況下紅色壓力仍會阻止新工作，已執行的工作不受影響。",
+  "settingsGeneralWarningMemoryDisabled": "已關閉記憶體警告時准入",
+  "settingsGeneralWarningMemoryEnabled": "已開啟記憶體警告時准入",
   "settingsGeneralYourPanels": "你的面板",
   "settingsGeneralYourPanelsOn": "你的大副為你製作的面板，以及你加入的面板。關閉後會把它們全部撤下，直到你重新開啟。",
   "settingsGeneralYourPanelsSafeMode": "程式兩次在啟動後不久就關閉，所以已將它們關閉。準備好時再重新開啟。",

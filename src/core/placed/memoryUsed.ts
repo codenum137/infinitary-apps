@@ -39,17 +39,22 @@ function macFreeBytes(memory: ResourceMemory): number {
   );
 }
 
+/** Only a Mac reading can opt into counting reclaimable memory during a warning. */
+export function warningRoomEligible(memory: ResourceMemory, enabled: boolean): boolean {
+  return (
+    enabled &&
+    memory.memoryPressure === "warning" &&
+    memory.availableBytes === undefined &&
+    (memory.purgeableBytes !== undefined || memory.fileBackedBytes !== undefined)
+  );
+}
+
 /** Admission may count only memory macOS can hand back at warning pressure. */
 export function admissionMemoryUsedBytes(
   memory: ResourceMemory,
   warningRoom: boolean,
 ): number | undefined {
-  if (
-    warningRoom &&
-    memory.memoryPressure === "warning" &&
-    memory.availableBytes === undefined &&
-    (memory.purgeableBytes !== undefined || memory.fileBackedBytes !== undefined)
-  ) {
+  if (warningRoomEligible(memory, warningRoom)) {
     return clampUsed(
       memory.totalBytes,
       memory.totalBytes -

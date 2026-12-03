@@ -183,16 +183,25 @@ export function evaluatePlacement(input: {
     ? input.candidates.find((candidate) => candidate.computerId === null)?.physicalComputerId
     : null;
   const localWarningRoom = (candidate: PlacementCandidate) =>
-    !!localPhysicalId && candidate.physicalComputerId === localPhysicalId;
+    candidate.computerId === null &&
+    !!localPhysicalId &&
+    candidate.physicalComputerId === localPhysicalId;
   const groups = new Map<string, PlacementDemand>();
+  let localGroup: PlacementDemand | undefined;
   // Multiple users on one physical machine never add capacity. Use the smallest
   // fresh estimate, including a peer whose own model/project cannot serve this task.
   for (const candidate of input.candidates) {
     if (!candidate.inReach || !candidate.workEnabled || !candidate.physicalComputerId) continue;
-    const capacity = capacityOf(candidate, localWarningRoom(candidate));
-    if (!capacity) continue;
-    const held = groups.get(candidate.physicalComputerId);
-    groups.set(candidate.physicalComputerId, held ? minimum(held, capacity) : capacity);
+    const capacity = capacityOf(candidate, false);
+    if (capacity) {
+      const held = groups.get(candidate.physicalComputerId);
+      groups.set(candidate.physicalComputerId, held ? minimum(held, capacity) : capacity);
+    }
+    if (localPhysicalId && candidate.physicalComputerId === localPhysicalId) {
+      const localCapacity = capacityOf(candidate, true);
+      if (localCapacity)
+        localGroup = localGroup ? minimum(localGroup, localCapacity) : localCapacity;
+    }
   }
   const reservations = reservationTotals(input.reservations);
   const evaluations: PlacementEvaluation[] = input.candidates.map((candidate) => {
@@ -242,7 +251,9 @@ export function evaluatePlacement(input: {
     else if (!capacityOf(candidate, localWarningRoom(candidate)))
       rejections.push("memory-unavailable");
     if (!reservations) rejections.push("reservations-invalid");
-    const capacity = groups.get(candidate.physicalComputerId ?? "") ?? null;
+    const capacity = localWarningRoom(candidate)
+      ? (localGroup ?? null)
+      : (groups.get(candidate.physicalComputerId ?? "") ?? null);
     const reserved = reservations?.get(candidate.physicalComputerId ?? "") ?? {
       cpu: 0,
       memoryBytes: 0,
