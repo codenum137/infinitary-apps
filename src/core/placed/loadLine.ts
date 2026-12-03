@@ -53,6 +53,7 @@ const heldSchema = z.object({
   joined: z.number().int().nonnegative().optional(),
   admitted: z.number().int().nonnegative().optional(),
   warningAdmitted: z.boolean().optional(),
+  admissionOrder: z.number().int().nonnegative().optional(),
 });
 type Held = z.infer<typeof heldSchema>;
 
@@ -160,8 +161,8 @@ export class LoadLine {
   private memoryMeasured = false;
   /**
    * Memory counted as used outside every held group, read when each running run was
-   * first seen running with a measured table. Insertion order is admission order.
-   * Never restored: a run restored after a restart starts its baseline at its first reading.
+   * first seen running with a measured table. Never restored: a run restored after a
+   * restart starts its baseline at its first reading.
    */
   private readonly baselines = new Map<string, number>();
   /** Running holds whose admitted program has exited while other group members live on. */
@@ -738,9 +739,7 @@ export class LoadLine {
     );
     const outside = warningRoom ? undefined : this.outsideUsed();
     const normalMemory = this.observation()?.value.memory.memoryPressure === "normal";
-    const warningRuns = new Set(
-      this.held.filter((held) => held.warningAdmitted).map((held) => held.id),
-    );
+    const heldById = new Map(this.held.map((held) => [held.id, held]));
     let running = 0;
     if (remaining) {
       const unused = new Map<string, number>();
@@ -767,8 +766,14 @@ export class LoadLine {
       // newest run first, so no growth is credited twice and none from before its start.
       if (outside !== undefined) {
         let credited = 0;
-        for (const [id, baseline] of [...this.baselines].reverse()) {
-          if (warningRuns.has(id) && !normalMemory) continue;
+        const newestFirst = [...this.baselines]
+          .sort(
+            ([a], [b]) =>
+              (heldById.get(a)?.admissionOrder ?? 0) - (heldById.get(b)?.admissionOrder ?? 0),
+          )
+          .reverse();
+        for (const [id, baseline] of newestFirst) {
+          if (heldById.get(id)?.warningAdmitted && !normalMemory) continue;
           const credit = Math.min(unused.get(id) ?? 0, Math.max(0, outside - baseline - credited));
           credited += credit;
         }
@@ -783,6 +788,10 @@ export class LoadLine {
     let blocked: string | undefined;
     let room: { id: string; free: LoadDemand } | undefined;
     const entries: Omit<LoadJournalEntry, "at">[] = [];
+    let admissionOrder = this.held.reduce(
+      (latest, held) => Math.max(latest, held.admissionOrder ?? 0),
+      0,
+    );
     const pressure = this.observation()?.value.memory.memoryPressure;
     const compared = (): LoadDemand | null =>
       remaining === null
@@ -847,7 +856,8 @@ export class LoadLine {
         ...held,
         state: "running",
         admitted: this.wallNow(),
-        ...(warningRoom ? { warningAdmitted: true } : {}),
+        admissionOrder: ++admissionOrder,
+        ...(warningRoom && fits ? { warningAdmitted: true } : {}),
       };
     });
     this.commit(next);

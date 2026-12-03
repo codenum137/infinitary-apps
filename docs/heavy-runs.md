@@ -85,6 +85,7 @@ A run with no measured memory reserves its declaration with nothing added back.
 Memory a run uses outside its own processes' resident memory, such as a local model server running in another process group or GPU-only buffers, is in the reading but not in the group's measurement (INF-7518).
 So the line remembers, when it first sees each run running with a readable process table, the memory counted as used outside every held group, and credits growth in that figure back to running runs, each up to its declaration less its resident memory.
 Runs take that credit newest first, each only from growth since its own start that newer runs did not take, so no growth is credited twice; without a process table there is no credit.
+The order of newly admitted runs is saved with each hold and survives a restart.
 Growth from programs outside the line can be taken for a run's declared memory, but never beyond the declarations of the runs running.
 This memory starts again at a restart: a restored run's credit counts from its first reading after it.
 A run admitted using warning room waits for a normal-pressure reading to establish its baseline, including after a restart, and takes outside-memory credit only at normal pressure.
