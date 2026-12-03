@@ -153,6 +153,46 @@ describe("The approved warning-only admission setting", () => {
     expect(decision.status).not.toBe("chosen");
   });
 
+  it("waits when a fitting warning sample expires while moving runs leave the line", async () => {
+    const rows = processesFromPs(
+      "  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026\n  119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026\n",
+    );
+    if (!rows) throw new Error("Recorded process rows could not be read");
+    const clock = { now: 0 };
+    let enabled = false;
+    let moving = false;
+    let expireOnChange = false;
+    const line = new LoadLine({
+      stateFile: join(scratchDir("warning-cleanup-expiry-"), "holds.json"),
+      processes: async () => rows,
+      groupExists: () => true,
+      warningRoom: () => enabled,
+      moving: (taskId) => moving && taskId === "moving",
+      overridden: (taskId) => taskId === "override",
+      now: () => clock.now,
+      changed: () => {
+        if (expireOnChange) clock.now = RESOURCE_MAX_AGE_MS + 1;
+      },
+    });
+    try {
+      line.observe(observation, rows, 0);
+      const demand = { cpu: 1, memoryBytes: 1024 ** 3 };
+      expect((await line.forTask("moving").claim({ pid: 118, demand })).state).toBe("waiting");
+      expect((await line.forTask("fitting").claim({ pid: 119, demand })).state).toBe("waiting");
+      enabled = true;
+      moving = true;
+      clock.now = RESOURCE_MAX_AGE_MS;
+      expireOnChange = true;
+      line.reconsider();
+      expect(
+        line.snapshot().runs.map(({ taskId, state, reason }) => ({ taskId, state, reason })),
+      ).toEqual([{ taskId: "fitting", state: "waiting", reason: "unavailable" }]);
+      expect((await line.forTask("override").claim({ pid: 118, demand })).state).toBe("running");
+    } finally {
+      line.dispose();
+    }
+  });
+
   it("does not switch to installed memory when a warning sample expires during admission", async () => {
     const rows = processesFromPs(
       "  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026\n  119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026\n",

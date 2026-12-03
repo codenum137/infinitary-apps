@@ -715,15 +715,13 @@ export class LoadLine {
 
   private admit(): void {
     this.check();
-    const current = this.observation();
-    const warningEnabled = this.options.warningRoom?.() === true;
-    const most = this.most(current);
-    if (most !== undefined) {
+    const limit = this.most(this.observation());
+    if (limit !== undefined) {
       // Saved before refusals existed, or claimed without a fresh reading: it can never start.
       const never = this.held.filter(
         (held) =>
           held.state === "waiting" &&
-          held.demand.memoryBytes > most &&
+          held.demand.memoryBytes > limit &&
           !this.options.overridden?.(held.taskId),
       );
       if (never.length)
@@ -735,6 +733,9 @@ export class LoadLine {
     }
     this.leaveForMoves();
     this.markFront();
+    const current = this.observation();
+    const warningEnabled = this.options.warningRoom?.() === true;
+    const most = this.most(current);
     const remaining = this.capacity(current, warningEnabled);
     const warningRoom = warningRoomEligible(
       current?.value.memory ?? { totalBytes: 0, freeBytes: 0 },
