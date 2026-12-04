@@ -812,15 +812,20 @@ These windows are not the app's.
 
 ## Installed browser engines
 
-When a task opens a browser, the computer running the task tries its own Google Chrome first, then Microsoft Edge, then the built-in engine.
-Neither browser is downloaded by Infinitary, and no app setting chooses one.
+On macOS, a new task browser tries the verified Helium build first, then Google Chrome, then the built-in engine; a browser using a kept sign-in skips Helium.
+On Windows and Linux the computer tries Google Chrome, then Microsoft Edge, then the built-in engine.
+Infinitary does not download these browsers, and no app setting chooses one.
 An installed browser is skipped if it is missing, too old to draw the in-page dropdown, or cannot start or answer, including when a company policy prevents it.
 The app logs each refusal and the built-in page records the last reason as a typed fact (`HostBrowserEngine`, `src/core/host.ts`).
-`findInstalledBrowser` checks the browsers’ standard stable installation paths on macOS, Windows and Linux.
+`findInstalledBrowser` checks the standard stable installation paths for Chrome and Edge; `findVerifiedHelium` checks Helium's macOS installation paths and build identity.
 Automated journeys explicitly pin the built-in engine unless an internal trial requests Chrome, which does not try Edge.
 
 Edge uses the same guarded host as Chrome, with its own empty and kept profile directories.
 It uses its installed browser identity and does not suppress its automation indicator.
+On macOS, Helium uses the same guarded host for empty task contexts and never the kept profile.
+The host finds it only in the system or user's Applications folder and checks its application metadata and the hashes of its launcher and framework against the tested build before starting it.
+The host prepares its own profile with Helium's browser-update preference off, supplies a loopback update address and checks the task guard before opening a page; these controls do not establish that Helium cannot make any direct background connection or update.
+A build that does not match is skipped.
 
 - Each installed engine starts on demand through `hostEnv()` with a profile folder under the app's data, no first window and the protocol on a private pipe, so no port is open to any other program (`src/main/host/chrome/cdpPipe.ts`).
   It neither installs nor wakes Google's updater (`--disable-updater-scheduler`), which would outlive the app, and it starts in its own app folder, so nothing it starts holds a folder of the app's; the updater the person's own Chrome set up still keeps Chrome current.

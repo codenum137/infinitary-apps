@@ -2,8 +2,14 @@ import { existsSync } from "node:fs";
 import { posix, win32 } from "node:path";
 
 import type { InstalledBrowser } from "@core/host";
+import { verifyHeliumBuild } from "./verifyHeliumBuild";
 
-export const browserNames = { chrome: "Google Chrome", edge: "Microsoft Edge" } as const;
+export const browserNames = {
+  chrome: "Google Chrome",
+  edge: "Microsoft Edge",
+  // i18n-exempt: the installed application's product name
+  helium: "Helium",
+} as const;
 
 /** The stable browsers' standard install locations, in lookup order. */
 function browserCandidates(
@@ -17,6 +23,7 @@ function browserCandidates(
     const inApp = `${name}.app/Contents/MacOS/${name}`;
     return [posix.join("/Applications", inApp), posix.join(home, "Applications", inApp)];
   }
+  if (browser === "helium") return [];
   if (platform === "win32") {
     const inFolder =
       browser === "chrome"
@@ -48,6 +55,13 @@ export function findInstalledBrowser(
   exists: (path: string) => boolean = existsSync,
 ): string | undefined {
   return browserCandidates(browser, platform, env, home).find((path) => exists(path));
+}
+
+export async function findVerifiedHelium(home: string): Promise<string | undefined> {
+  for (const candidate of browserCandidates("helium", "darwin", {}, home)) {
+    if (await verifyHeliumBuild(candidate)) return candidate;
+  }
+  return undefined;
 }
 
 export function findChrome(

@@ -3,21 +3,25 @@ import { describe, expect, it } from "vitest";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
 
 const input = {} as HostBrowserOpen;
-const pageIn = (kind: "chrome" | "edge" | "built-in") =>
+const pageIn = (kind: "chrome" | "edge" | "helium" | "built-in") =>
   ({
     engine: kind === "built-in" ? { kind } : { kind, version: "157.0.0.0" },
   }) as HostBrowserPage;
 
-function openWith(chrome?: HostChromeFallback | Error, edge?: HostChromeFallback) {
+function openWith(
+  chrome?: HostChromeFallback | Error,
+  edge?: HostChromeFallback,
+  helium?: HostChromeFallback,
+) {
   const tried: string[] = [];
   const lines: string[] = [];
-  const open = (env: NodeJS.ProcessEnv = {}) =>
+  const open = (env: NodeJS.ProcessEnv = {}, platform: NodeJS.Platform = "linux") =>
     openInEngine(input, {
-      installed: installedEngineOrder(env).map((kind) => ({
+      installed: installedEngineOrder(env, platform).map((kind) => ({
         kind,
         open: async () => {
           tried.push(kind);
-          const failure = kind === "chrome" ? chrome : edge;
+          const failure = kind === "chrome" ? chrome : kind === "helium" ? helium : edge;
           if (failure instanceof Error) throw failure;
           if (failure) throw Object.assign(new Error(failure), { reason: failure });
           return pageIn(kind);
@@ -60,6 +64,15 @@ describe("which engine a task browser opens in", () => {
     expect(tried).toEqual(["chrome", "edge", "built-in"]);
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain("edge declined (would-not-start)");
+  });
+
+  it("uses built-in instead of Edge when Helium and Chrome decline on macOS", async () => {
+    const { open, tried } = openWith("not-installed", undefined, "not-installed");
+    expect((await open({}, "darwin")).engine).toEqual({
+      kind: "built-in",
+      fallback: "not-installed",
+    });
+    expect(tried).toEqual(["helium", "chrome", "built-in"]);
   });
 
   it("does not try either installed browser in ordinary journeys", async () => {

@@ -18,17 +18,14 @@ import { AskGrants, cookieUrl } from "../pageProtocol";
 import { CdpPipe } from "./cdpPipe";
 import { type ChromePage, driveChromePage } from "./chromePage";
 import { browserNames } from "./findChrome";
+import { prepareHeliumProfile } from "./heliumProfile";
+import { verifyHeliumGuard } from "./verifyHeliumGuard";
 
 /**
- * Google Chrome as the task browser's second engine (docs/task-browser.md,
- * "Installed browser engines"): the Chrome installed on the computer
- * that runs the task, started once for every task browser there, with a
- * profile folder of the app's own and no first window, driven over its
- * private pipe. Each browser is a separate empty context of that Chrome,
- * with its own minimized window and the browser's connection guard as its
- * proxy, and goes with everything it holds when it closes; Chrome stops
- * once no browser is open. The kept profile's Chrome is the exception: it
- * runs until the app quits or Remove all empties it.
+ * Installed Chromium-family engines share a process and private control pipe
+ * across empty task contexts, each with its own window and connection guard.
+ * The kept profile is a separate process that stays until the app quits or
+ * Remove all empties it (docs/task-browser.md, "Installed browser engines").
  */
 
 /**
@@ -37,7 +34,7 @@ import { browserNames } from "./findChrome";
  * view needs, since Chrome's own list is never in the page's pictures.
  */
 const MIN_CHROME_MAJOR = 135;
-/** How long Chrome has to start and answer before the built-in engine opens instead. */
+/** How long the installed browser has to start before the next engine is tried. */
 const START_MS = 20_000;
 /** How long Chrome has to close on its own before it is ended. */
 const STOP_MS = 5_000;
@@ -96,6 +93,9 @@ export function chromeArguments(
     "--disable-background-timer-throttling",
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--disable-updater-scheduler",
+    ...(browser === "helium"
+      ? ["--disable-background-networking", "--custom-update-server-url=http://127.0.0.1:9/"]
+      : []),
     "--disable-features=EnableBoundSessionCredentials,DeviceBoundSessions,DeviceBoundSessionCredentialsMac",
     ...(platform === "darwin" ? ["--use-mock-keychain"] : []),
     ...(platform === "linux" ? ["--password-store=basic"] : []),
@@ -143,7 +143,7 @@ const PERMISSIONS = [
 export type ChromeEngineOptions = {
   browser?: InstalledBrowser;
   /** Where Chrome is on this computer, or nothing when it is not installed. */
-  executable: () => string | undefined;
+  executable: () => string | undefined | Promise<string | undefined>;
   platform: NodeJS.Platform;
   /** The app's own profile folder for Chrome. */
   profileDir: string;
@@ -255,15 +255,32 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   let running: Promise<Running> | undefined;
   let current: Running | undefined;
   let opening = 0;
+  let stopping = false;
+  let stopStarting: (() => Promise<void>) | undefined;
   // Each Chrome still on its way out, so a stop can wait until its profile is let go.
   const exiting = new Set<Promise<void>>();
 
   const start = async (proxy?: string): Promise<Running> => {
-    const executable = options.executable();
+    if (browser === "helium" && options.kept) {
+      // i18n-exempt: diagnostic detail for the task browser log
+      throw new ChromeUnavailable("would-not-start", "Helium does not open kept profiles");
+    }
+    const executable = await options.executable();
     if (!executable) throw new ChromeUnavailable("not-installed", `no ${name} on this computer`);
     await mkdir(options.profileDir, { recursive: true, mode: 0o700 });
     // A Chrome told to stop still holds the profile until it exits.
     await Promise.all([...exiting]);
+    if (browser === "helium") {
+      try {
+        await prepareHeliumProfile(options.profileDir);
+      } catch (error) {
+        throw new ChromeUnavailable("would-not-start", String(error));
+      }
+    }
+    if (stopping || (browser === "helium" && opening === 0)) {
+      // i18n-exempt: diagnostic detail for the task browser log
+      throw new ChromeUnavailable("would-not-start", "Task browser open was cancelled");
+    }
     let child: ChildProcess;
     try {
       child = spawn(
@@ -285,6 +302,23 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       stderr = `${stderr}${chunk.toString("utf8")}`.slice(-2_000);
     });
     const pipe = new CdpPipe(child.stdio[3] as Writable, child.stdio[4] as Readable);
+    let retirement: Promise<void> | undefined;
+    const retire = (): Promise<void> => {
+      retirement ??= (async () => {
+        if (child.pid && child.exitCode === null && child.signalCode === null) {
+          const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+          child.kill();
+          const kill = setTimeout(() => child.kill("SIGKILL"), STOP_MS);
+          kill.unref();
+          await exited;
+          clearTimeout(kill);
+        }
+        pipe.close();
+        if (stopStarting === retire) stopStarting = undefined;
+      })();
+      return retirement;
+    };
+    if (browser === "helium") stopStarting = retire;
     const spawnFailed = new Promise<never>((_resolve, reject) => {
       child.once("error", (error) =>
         reject(new ChromeUnavailable("would-not-start", String(error))),
@@ -314,8 +348,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         timedOut,
       ]));
     } catch (error) {
-      child.kill();
-      pipe.close();
+      await retire();
       throw error instanceof ChromeUnavailable
         ? error
         : new ChromeUnavailable("would-not-start", String(error));
@@ -324,8 +357,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     }
     const major = chromeMajor(product);
     if (major === undefined || major < MIN_CHROME_MAJOR) {
-      void pipe.send("Browser.close").catch(() => undefined);
-      setTimeout(() => child.kill(), STOP_MS).unref();
+      await retire();
       throw new ChromeUnavailable("too-old", `${product} is older than ${MIN_CHROME_MAJOR}`);
     }
     const state: Running = {
@@ -344,15 +376,35 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     pipe.onClose(() => ended(state, `${name} closed`));
     child.once("exit", () => pipe.close());
     // A new page in any context is held until its requests are heard.
-    await pipe.send("Target.setDiscoverTargets", { discover: true });
-    await pipe.send("Target.setAutoAttach", {
-      autoAttach: true,
-      waitForDebuggerOnStart: true,
-      flatten: true,
-      // A service or shared worker belongs to a browser, not a page, so
-      // Chrome attaches it here; its requests are asked of the core too.
-      filter: [{ type: "page" }, { type: "service_worker" }, { type: "shared_worker" }],
-    });
+    try {
+      const setup = async (): Promise<void> => {
+        await pipe.send("Target.setDiscoverTargets", { discover: true });
+        await pipe.send("Target.setAutoAttach", {
+          autoAttach: true,
+          waitForDebuggerOnStart: true,
+          flatten: true,
+          // A service or shared worker belongs to a browser, not a page, so
+          // Chrome attaches it here; its requests are asked of the core too.
+          filter: [{ type: "page" }, { type: "service_worker" }, { type: "shared_worker" }],
+        });
+      };
+      const setupTimeout = new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(
+          // i18n-exempt: diagnostic detail for the task browser log
+          () => reject(new ChromeUnavailable("would-not-start", `${name} did not prepare`)),
+          START_MS,
+        );
+      });
+      await Promise.race([setup(), spawnFailed, setupTimeout]);
+    } catch (error) {
+      await retire();
+      throw error instanceof ChromeUnavailable
+        ? error
+        : new ChromeUnavailable("would-not-start", String(error));
+    } finally {
+      clearTimeout(timer);
+    }
+    if (stopStarting === retire) stopStarting = undefined;
     options.log(`[task-browser] ${name} ${state.version} started`);
     return state;
   };
@@ -775,7 +827,9 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       }
     }
     if (!running) {
-      const starting = start(options.kept ? (proxy ?? NOWHERE_PROXY) : undefined);
+      const starting = start(
+        options.kept || browser === "helium" ? (proxy ?? NOWHERE_PROXY) : undefined,
+      );
       running = starting;
       starting.then(
         (state) => {
@@ -790,6 +844,18 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   };
 
   const open = async (input: HostBrowserOpen): Promise<HostBrowserPage> => {
+    if (browser === "helium") {
+      if (input.kept || options.kept) {
+        // i18n-exempt: diagnostic detail for the task browser log
+        throw new ChromeUnavailable("would-not-start", "Helium does not open kept profiles");
+      }
+      try {
+        await verifyHeliumGuard(input.proxy);
+      } catch (error) {
+        // i18n-exempt: diagnostic detail for the task browser log
+        throw new ChromeUnavailable("would-not-start", `Task guard unavailable: ${String(error)}`);
+      }
+    }
     opening += 1;
     let state: Running | undefined;
     let context: Context | undefined;
@@ -830,7 +896,9 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         await minimize(running, targetId);
         return page;
       }
-      const running = await ensure();
+      const running = await ensure(
+        browser === "helium" ? `${input.proxy.host}:${input.proxy.port}` : undefined,
+      );
       state = running;
       const { browserContextId } = await running.pipe.send<{ browserContextId: string }>(
         "Target.createBrowserContext",
@@ -907,6 +975,18 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       };
       end();
       void opened.then(end, end);
+      const failed = state as Running | undefined;
+      if (browser === "helium" && !failed && opening === 1 && stopStarting) {
+        await stopStarting();
+      }
+      if (browser === "helium" && failed && failed.contexts.size === 0 && opening === 1) {
+        if (current === failed) {
+          current = undefined;
+          running = undefined;
+        }
+        stopChrome(failed);
+        await Promise.all([...exiting]);
+      }
       if (error instanceof ChromeUnavailable) throw error;
       throw new ChromeUnavailable("would-not-start", String(error));
     } finally {
@@ -1009,7 +1089,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     origins: readonly string[],
   ): Promise<void> => {
     // A profile never made holds nothing to sign out of.
-    if (!options.executable() || !existsSync(options.profileDir)) return;
+    if (!(await options.executable()) || !existsSync(options.profileDir)) return;
     opening += 1;
     let state: Running | undefined;
     try {
@@ -1037,6 +1117,8 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     open,
     ...(options.kept ? { forget, forgetAll } : {}),
     stop: async () => {
+      stopping = true;
+      if (stopStarting) await stopStarting();
       const state = current;
       if (state) {
         ended(state, `Infinitary stopped ${name}`);

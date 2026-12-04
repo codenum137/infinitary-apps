@@ -33,7 +33,7 @@ import {
 } from "electron";
 import { deferCoreDisposal } from "../lifecycle";
 import { type ChromeEngine, ChromeUnavailable, createChromeEngine } from "./chrome/chromeEngine";
-import { findInstalledBrowser } from "./chrome/findChrome";
+import { findInstalledBrowser, findVerifiedHelium } from "./chrome/findChrome";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
 import {
   AskGrants,
@@ -842,18 +842,18 @@ export function createTaskBrowserHost(
   // identity is Electron's fallback, set before any page opens. The app's
   // own windows show only its own files, which do not read it.
   app.userAgentFallback = ordinaryUserAgent(app.userAgentFallback);
-  const installed = installedEngineOrder(process.env).map((kind) => ({
+  const installed = installedEngineOrder(process.env, hostPlatform()).map((kind) => ({
     kind,
     empty: chromeEngine(kind),
     // A separate process routes the kept default context through its own guard.
-    kept: chromeEngine(kind, { kept: true }),
+    kept: kind === "helium" ? undefined : chromeEngine(kind, { kept: true }),
   }));
   return {
     open: (input) => {
       return openInEngine(input, {
         installed: installed.map(({ kind, empty, kept }) => ({
           kind,
-          open: (input.kept ? kept : empty).open,
+          open: (input.kept ? kept?.open : empty.open) ?? empty.open,
         })),
         builtIn: openTaskPage,
         declined: (error) =>
@@ -866,12 +866,12 @@ export function createTaskBrowserHost(
       // Each engine keeps separate sign-ins, even after the preferred engine changes.
       forget: async (pick, origins) => {
         await forgetInKeptProfile(pick, origins);
-        for (const { kept } of installed) await kept.forget?.(pick, origins);
+        for (const { kept } of installed) await kept?.forget?.(pick, origins);
       },
       forgetAll: async () => {
         await forgetAllInKeptProfile();
         for (const kind of ["chrome", "edge"] as const) {
-          const forget = installed.find((entry) => entry.kind === kind)?.kept.forgetAll;
+          const forget = installed.find((entry) => entry.kind === kind)?.kept?.forgetAll;
           if (forget) await forget();
           else await rm(keptBrowserProfile(kind), { recursive: true, force: true });
         }
@@ -893,7 +893,10 @@ function chromeEngine(browser: InstalledBrowser, options: { kept?: true } = {}):
   const data = app.getPath("userData");
   const engine = createChromeEngine({
     browser,
-    executable: () => findInstalledBrowser(browser, hostPlatform(), process.env, homedir()),
+    executable: () =>
+      browser === "helium"
+        ? findVerifiedHelium(homedir())
+        : findInstalledBrowser(browser, hostPlatform(), process.env, homedir()),
     platform: hostPlatform(),
     profileDir: options.kept ? keptBrowserProfile(browser) : join(data, `task-browser-${browser}`),
     downloadsDir: join(

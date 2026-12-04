@@ -476,7 +476,7 @@ export type HostBrowserPage = {
 
 /** Why an installed engine could not be used for a task browser. */
 export type HostChromeFallback = "not-installed" | "too-old" | "would-not-start";
-export type InstalledBrowser = "chrome" | "edge";
+export type InstalledBrowser = "chrome" | "edge" | "helium";
 
 /** The selected engine, or the built-in engine with the last typed refusal if any. */
 export type HostBrowserEngine =

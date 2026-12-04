@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "task-browser-mac-choice",
+      "kind": "improvement",
+      "title": "Task browsers use a compatible browser on Mac",
+      "body": "New task browsers can use a verified installed browser, with another browser available if it cannot start. Saved sign-ins continue to use their existing browser.",
+      "area": "tasks",
+      "noPicture": "The task browser view is unchanged; the browser used behind it can differ.",
+      "noDocsSite": "The browser selection is automatic and does not change a documented user action.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}
