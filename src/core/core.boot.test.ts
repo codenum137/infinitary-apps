@@ -36,6 +36,7 @@ import { SettingsStore } from "./storage/settingsStore";
 import { seedTask } from "./tasks/seedTask";
 import { queryTasksAsync } from "./tasks/taskQuery";
 import { TaskService } from "./tasks/taskService";
+import { TAP, targetsUrlOf } from "./update/updateChannels";
 import { git } from "./workspace/git";
 import { WorkspaceService } from "./workspace/workspaceService";
 
@@ -58,6 +59,7 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
   let core: Core | undefined;
   let userDataDir: string;
   let quotaDir: string;
+  let restoreUpdateFetch: (() => void) | undefined;
 
   async function boot(
     packaged: boolean,
@@ -84,6 +86,8 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
     delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
     delete process.env.INFINITARY_LOCAL_ORCHESTRATOR_URL;
     delete process.env.INFINITARY_LOCAL_ORCHESTRATOR_MODEL;
+    restoreUpdateFetch?.();
+    restoreUpdateFetch = undefined;
   });
 
   // Regression: service composition must honor the host's optional reader capability.
@@ -281,6 +285,14 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
   });
 
   it("every build offers every device channel and card, packaged or not", async () => {
+    const fetch = globalThis.fetch;
+    const updateFetch = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      return url === targetsUrlOf(TAP)
+        ? Promise.resolve(new Response(null, { status: 503 }))
+        : fetch(input, init);
+    });
+    restoreUpdateFetch = () => updateFetch.mockRestore();
     for (const packaged of [true, false]) {
       const booted = await boot(packaged, false);
       // + A phone too, now the phone app is on TestFlight (the captain's

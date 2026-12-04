@@ -63,6 +63,7 @@ const ASKED: HomeRead[] = [
  */
 const OFFLINE: Record<string, string> = {
   PI_OFFLINE: "1",
+  INFINITARY_STARTERS_URL: "http://127.0.0.1:9/infinitary-starters.json",
   INFINITARY_UPDATE_TARGETS_URL: "http://127.0.0.1:9/targets",
   INFINITARY_UPDATE_RELEASES_URL: "http://127.0.0.1:9/releases",
 };
