@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "package-install-compatibility",
+      "kind": "fix",
+      "title": "Panels and runbooks install from packages again",
+      "body": "Your first mate can add panels and runbooks from packages that previously failed before asking for your consent.",
+      "area": "crewmates",
+      "noPicture": "Package reading is fixed without changing the consent card or the installed views.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

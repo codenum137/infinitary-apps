@@ -45,6 +45,7 @@ The `app_state` description says the reads include it; the read changes nothing 
 
 Ask the first mate to add a runbook from a full folder path, a git address (optionally pinned with `#ref`) or an npm package.
 `PluginInstaller` uses the existing source fetcher, plain-file copy and source pin, staging records and host consent effects.
+For npm packages, the source fetcher accepts the pack output from npm 11 and 12 and records the package name, version and integrity without running package scripts.
 A top-level `runbook.json` chooses guidance admission rather than panel compilation; `PluginRecords` owns both kinds in the same table and installed folder root.
 Existing saved records remain panels.
 Nothing is served until the captain chooses Add it on the host's card; Don't add declines and removes the staged files.
