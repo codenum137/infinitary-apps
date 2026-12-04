@@ -64,6 +64,7 @@ The admission reader, `checkRunbookFiles`, accepts Markdown, text, JSON, HTML, C
 Section paths stay inside the folder and name plain text; skills and parts name folders.
 The same check runs when the global runbook root reads an installed folder, so an added script or escaping path on disk withdraws that runbook from reach.
 The shared source fetcher's tree and byte bounds apply before admission; npm lifecycle scripts, git hooks and submodules never run.
+For both panels and runbooks, the npm source fetcher accepts a single `npm pack --json` record, whether npm returns an array or an object keyed by package name.
 
 ## Panels
 
